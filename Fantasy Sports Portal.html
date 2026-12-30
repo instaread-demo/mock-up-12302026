@@ -1,0 +1,575 @@
+<meta charset="utf-8">
+<style>
+  @media screen and (min-width: 1024px) {
+    html {
+      zoom: 0.8 !important;
+    }
+  }
+</style>
+<title>FantasySP Audio Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<style>
+/* Layout: FantasySP news article clone. Site CSS (main.css): navbar #0A1529 50px, score ticker on white, body #F7F7F7,
+   .fsp-max-fluid max 1210px, col-9 article card + col-3 rail (300px). Text column capped at 720px. */
+:root{
+  color-scheme: light;
+  --brand:#FB8F31;          /* FantasySP logo "SP" orange (also active nav item) */
+  --brand-ink:#0A1529;      /* dark icon/text on orange (white fails contrast) */
+  --navy:#0A1529;           /* navbar / rail heading tabs */
+  --navy-2:#102140;
+  --page:#F7F7F7;
+  --card:#FFFFFF;
+  --ink:#3F3E3E;
+  --body:#4a4949;           /* rgba(63,62,62,.85) on white */
+  --muted:#8b8b8b;
+  --meta:#9f9e9e;           /* rgba(63,62,62,.5) */
+  --link:#0275d8;
+  --line:#e6e6e6;
+  --wave-off:#C9CDD3;
+  --warn-bg:#000000;
+  --warn-fg:#FFD400;
+  --font:Arimo,Arial,"Helvetica Neue",Helvetica,sans-serif;
+  --stack-h:37px;
+  --fp-bottom:16px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:100;background:var(--warn-bg)}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+img,svg{max-width:100%;display:block}
+ul,ol{margin:0;padding:0;list-style:none}
+h1,h2,h3,h4,p,figure{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+/* ---------- Disclaimer (sticky) ---------- */
+.top-stack{position:sticky;top:env(safe-area-inset-top,0px);z-index:60}
+.disclaimer{background:var(--warn-bg);color:var(--warn-fg);font-size:13px;line-height:1.4;font-weight:700;text-align:center;padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));letter-spacing:.01em}
+
+/* ---------- Navbar ---------- */
+.fsp-nav{background:var(--navy);height:70px;display:flex;align-items:center;padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px));position:relative;z-index:40}
+.fsp-nav__burger{display:none;width:50px;height:50px;align-items:center;justify-content:center;color:#fff}
+.fsp-nav__burger svg{width:22px;height:18px}
+.fsp-nav__brand{display:flex;align-items:center;padding:0 16px;height:70px}
+.fsp-nav__brand svg{width:90px;height:36px}
+.fsp-nav__links{display:flex;align-items:center;gap:0;margin-left:22px}
+.fsp-nav__links a{color:#fff;font-size:19px;line-height:1;padding:0 20px;height:70px;display:flex;align-items:center;font-weight:400}
+.fsp-nav__links a:hover{color:var(--brand);text-decoration:none}
+.fsp-nav__links a.active{color:var(--brand)}
+.fsp-nav__search{margin-left:auto;display:flex;align-items:center;gap:10px;color:#fff;padding:0 16px}
+.fsp-nav__search svg{width:24px;height:24px}
+.fsp-nav__search input{width:90px;background:transparent;border:0;color:#fff;font:400 18px/1 var(--font);outline:none}
+.fsp-nav__search input::placeholder{color:#6c7488}
+.fsp-nav__acct{display:flex;align-items:center;gap:10px;padding:0 0 0 30px}
+.fsp-nav__acct a{color:#fff;font-weight:700;font-size:16px}
+.fsp-menu{display:none;background:var(--navy);border-top:1px solid #253a61;padding:8px max(16px,env(safe-area-inset-left,0px)) 14px}
+.fsp-menu.open{display:block}
+.fsp-menu a{display:block;color:#fff;font-size:16px;padding:10px 0;border-bottom:1px solid #1b2a47}
+.fsp-menu a.active{color:var(--brand)}
+@media (max-width:900px){
+  .fsp-nav{height:56px}
+  .fsp-nav__brand{height:56px;padding:0 6px}
+  .fsp-nav__burger{display:flex}
+  .fsp-nav__links{display:none}
+  .fsp-nav__search{padding:0 8px}
+  .fsp-nav__search input{display:none}
+  .fsp-nav__acct{padding-left:6px}
+  .fsp-nav__acct a{font-size:14px}
+}
+@media (max-width:380px){.fsp-nav__acct a.su{display:none}}
+
+/* ---------- Score ticker (text only) ---------- */
+.scores{background:#fff;border-bottom:1px solid #e3e3e3;display:flex;align-items:stretch;height:66px}
+.scores__sport{flex:0 0 66px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--navy);border-right:1px solid #e3e3e3}
+.scores__scroll{flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;display:flex}
+.scores__scroll::-webkit-scrollbar{display:none}
+.sw-item{flex:0 0 163px;border-right:1px solid #e3e3e3;padding:6px 14px 4px 16px;display:flex;flex-direction:column;justify-content:center}
+.sw-row{display:flex;justify-content:space-between;font-size:11.5px;line-height:19px;color:#2b2b2b}
+.sw-row b{font-weight:700;letter-spacing:.01em}
+.sw-info{font-size:11px;line-height:16px;color:#7b7b7b;margin-top:2px;white-space:nowrap}
+.scores__end{flex:0 0 76px;display:flex;align-items:center;justify-content:center;gap:6px;border-left:1px solid #e3e3e3}
+.scores__end button{width:20px;height:24px;border:1px solid #d6d6d6;border-radius:3px;font-size:11px;line-height:1;color:#222;background:#fff}
+@media (max-width:600px){.scores__sport{flex-basis:50px}.scores__end{display:none}}
+
+/* ---------- Page ---------- */
+.fsp-wrap{max-width:1210px;margin:0 auto;padding:26px max(15px,env(safe-area-inset-right,0px)) 40px max(15px,env(safe-area-inset-left,0px));display:flex;align-items:flex-start;gap:30px}
+.fsp-main{flex:1 1 auto;min-width:0;max-width:850px}
+.fsp-side{flex:0 0 300px;max-width:300px}
+@media (max-width:991px){.fsp-wrap{flex-direction:column;gap:24px}.fsp-main,.fsp-side{max-width:100%;width:100%;flex:0 0 auto}}
+
+.crumbs{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.06);height:62px;display:flex;align-items:center;margin-bottom:30px;overflow:hidden}
+.crumbs ol{display:flex;align-items:center;height:100%;min-width:0}
+.crumbs li{position:relative;display:flex;align-items:center;height:100%;padding:0 34px;font-size:15px;color:#222;white-space:nowrap}
+.crumbs li + li::before{content:"";position:absolute;left:0;top:-10px;bottom:-10px;width:1px;background:#D8D8D8;opacity:.7;transform:rotate(10deg)}
+.crumbs li:first-child{padding:0 30px 0 36px}
+.crumbs li:last-child{min-width:0;flex:1 1 auto}
+.crumbs li:last-child a{overflow:hidden;text-overflow:ellipsis;display:block}
+.crumbs a{color:#222}
+.crumbs li:first-child a{display:flex;align-items:center}
+.crumbs svg{width:18px;height:18px;min-width:18px;max-width:none;color:#b8b8b8}
+@media (max-width:600px){.crumbs{height:48px;margin-bottom:16px}.crumbs li{padding:0 16px;font-size:14px}.crumbs li:first-child{padding:0 14px 0 16px}}
+
+.story-card{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.05);padding:56px 64px 48px}
+@media (max-width:600px){.story-card{padding:26px max(16px,env(safe-area-inset-left,0px)) 30px max(16px,env(safe-area-inset-right,0px))}}
+.story{max-width:720px;margin:0 auto}
+.story h1{font-size:2.1rem;line-height:1.2;font-weight:700;color:var(--ink);margin-bottom:.1rem}
+.story .dek{font-weight:400;font-size:1.1rem;line-height:1.3rem;color:var(--muted);margin-top:.83em;margin-bottom:.3rem}
+.story .info{display:flex;align-items:center;flex-wrap:wrap;gap:4px 0;color:var(--meta);font-size:.8rem;padding:10px 0 6px}
+.story .info .writer{color:var(--link)}
+.story .info .tw{display:inline-flex;margin:0 5px;color:#111}
+.story .info .tw svg{width:14px;height:14px}
+.story .info .cat{margin-left:auto;font-size:.9em;text-transform:uppercase}
+@media (max-width:600px){.story h1{font-size:1.7rem}.story .info .cat{margin-left:0;flex-basis:100%}}
+
+/* ---------- Instaread inline player (light card) ---------- */
+.ir-player{width:100%;margin:40px 0;text-align:left;background:#fff;border:1px solid #E3E5E8;border-radius:8px;box-shadow:0 1px 3px rgba(10,21,41,.06);padding:12px 16px;display:flex;align-items:center;gap:16px;font-family:var(--font)}
+.ir-main{flex:1 1 auto;min-width:0}
+.ir-title{font-size:14px;line-height:18px;font-weight:700;color:#1d1d1d;margin-bottom:6px}
+.ir-row{display:flex;align-items:center;gap:12px}
+.ir-play{flex:0 0 44px;width:44px;height:44px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:inline-flex;align-items:center;justify-content:center;transition:transform .15s,filter .15s}
+.ir-play:hover{filter:brightness(1.06)}
+.ir-play:active{transform:scale(.95)}
+.ir-play svg{width:16px;height:16px}
+.ir-wave{position:relative;flex:1 1 auto;min-width:0;height:40px;cursor:pointer;touch-action:none}
+.ir-bar{position:absolute;top:50%;width:2px;border-radius:2px;background:var(--wave-off);translate:0 -50%;transition:background-color .12s}
+.ir-bar.on{background:var(--brand)}
+.ir-bar.live{animation:irPulse .6s ease-in-out infinite alternate}
+@keyframes irPulse{from{scale:1 1}to{scale:1 .55}}
+.ir-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;padding-left:56px}
+.ir-time{font-size:11px;line-height:14px;color:#6f6f6f;font-variant-numeric:tabular-nums}
+.ir-mark{display:inline-flex;align-items:center;gap:4px;font-size:10px;line-height:12px;color:#6f6f6f;font-weight:500}
+.ir-mark img{width:auto;height:11px}
+.ir-ad{flex:0 0 auto;width:clamp(96px,30%,210px);display:flex;flex-direction:column;gap:4px}
+.ir-ad span{font-size:11px;line-height:14px;color:#6f6f6f}
+.ir-ad img{width:100%;height:auto;border-radius:4px}
+@media (max-width:479px){
+  .ir-player{padding:12px;gap:12px;margin:32px 0}
+  .ir-row{gap:8px}
+  .ir-foot{padding-left:52px}
+}
+
+/* ---------- Article body ---------- */
+#articleBody > p{font-size:16px;line-height:1.6;color:var(--body);margin-bottom:1.25rem}
+#articleBody > p a{color:var(--link)}
+#articleBody > p em{font-style:italic}
+#articleBody h3{font-size:1.2em;font-weight:600;line-height:1.3;color:#2a2a2a;margin:36px 0 1rem}
+#articleBody h3 a{color:inherit}
+.tags{margin-top:6px;font-size:16px}
+.tags a{color:var(--link);margin-right:4px}
+
+/* ---------- Right rail ---------- */
+.rail-box{background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.07);margin-bottom:30px}
+.rail-head{display:flex;justify-content:space-between;align-items:center}
+.rail-head h2{background:var(--navy);color:#fff;font:400 13px/1 var(--font);letter-spacing:.06em;text-transform:uppercase;padding:18px 20px}
+.rail-head a{color:#111;font-size:14px;padding:0 20px}
+.latest{padding:24px 20px 28px 40px}
+.latest li{font-size:14px;line-height:1.3;padding-bottom:16px}
+.latest li:last-child{padding-bottom:0}
+.latest li a{color:var(--link)}
+.byline{font-style:italic;color:#7b7b7b;font-size:11.5px;margin-top:3px}
+.badge{display:inline-block;background:#a0a0a0;color:#fff;font-style:normal;font-weight:700;font-size:9px;line-height:1;padding:2px 3px;border-radius:3px;vertical-align:1px;margin-left:2px}
+.wtabs{display:flex;padding:18px 0 0 22px;border-bottom:1px solid #ddd}
+.wtabs button{font-weight:700;font-size:13px;color:rgba(63,62,62,.5);padding:9px 16px;border:1px solid transparent;border-bottom:0;border-radius:4px 4px 0 0;margin-bottom:-1px}
+.wtabs button[aria-selected="true"]{color:#464a4c;background:#fff;border-color:#ddd}
+.wpane{max-height:350px;overflow-y:auto;padding:16px 20px 12px 30px}
+.wpane[hidden]{display:none}
+.wpane table{width:100%;border-collapse:collapse}
+.wpane td{padding:4px 0;font-size:13.5px;line-height:1.4;vertical-align:middle}
+.wpane td a{color:var(--link)}
+.wpane td small{color:#8a8a8a;font-size:.7em;text-transform:uppercase;margin-left:2px}
+.wpane td.num{text-align:right;white-space:nowrap}
+.wpane td.up{color:green}
+.wpane td.down{color:#c4161c}
+.pills{display:flex;justify-content:center;gap:2px;background:#f5f5f5;padding:8px 0;margin-top:18px}
+.pills span{padding:.25em .5em;color:#989898;font-size:.85rem;border-radius:4px}
+.pills span.active{background:var(--navy);color:#fff}
+.pnews{padding:20px 20px 30px 40px}
+.pnews li{padding-bottom:16px;font-size:13px;line-height:1.5}
+.pnews li:last-child{padding-bottom:0}
+.pnews .ph a{color:var(--link);font-size:14px}
+.pnews .ph span{color:rgba(63,62,62,.7);font-size:.85em;margin-left:5px}
+.pnews p{color:rgba(63,62,62,.7);font-size:.95em}
+.pnews .src{font-size:.85em;color:rgba(63,62,62,.7)}
+
+/* ---------- Floating player (black glass on every site) ---------- */
+.fp{position:fixed;left:50%;bottom:var(--fp-bottom);z-index:80;width:min(620px,calc(100% - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));translate:-50% calc(100% + var(--fp-bottom) + 24px);transition:translate .35s cubic-bezier(.2,.8,.2,1),bottom .2s;background:rgba(0,0,0,.82);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:10px 14px;display:flex;align-items:center;gap:12px;font-family:var(--font)}
+.fp.show{translate:-50% 0}
+@media (prefers-reduced-motion:reduce){.fp{transition:none}}
+.fp-play{flex:0 0 40px;width:40px;height:40px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:inline-flex;align-items:center;justify-content:center}
+.fp-play svg{width:15px;height:15px}
+.fp-mid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
+.fp-top{display:flex;align-items:baseline;gap:10px;min-width:0}
+.fp-label{flex:0 0 auto;font-size:11px;line-height:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+.fp-mq{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;font-size:14px;line-height:18px;font-weight:700}
+.fp-mq span{display:inline-block;will-change:transform}
+.fp-mq.scroll span{animation:fpMq var(--mq-d,10s) linear infinite alternate}
+@keyframes fpMq{0%,12%{transform:translateX(0)}88%,100%{transform:translateX(var(--mq-shift,0px))}}
+@media (prefers-reduced-motion:reduce){.fp-mq.scroll span{animation:none}.fp-mq{text-overflow:ellipsis}}
+.fp-bot{display:flex;align-items:center;gap:10px}
+.fp-track{position:relative;flex:1 1 auto;height:16px;cursor:pointer;touch-action:none}
+.fp-track::before{content:"";position:absolute;left:0;right:0;top:6px;height:4px;border-radius:2px;background:rgba(255,255,255,.25)}
+.fp-fill{position:absolute;left:0;top:6px;height:4px;border-radius:2px;background:var(--brand);width:0}
+.fp-knob{position:absolute;top:2px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--brand);left:0}
+.fp-time{flex:0 0 auto;font-size:12px;line-height:16px;color:rgba(255,255,255,.75);font-variant-numeric:tabular-nums}
+.fp-skip{flex:0 0 36px;width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.fp-skip:hover{border-color:#fff}
+.fp-close{flex:0 0 28px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;color:rgba(255,255,255,.75)}
+.fp-close:hover{color:#fff}
+.fp-close svg{width:16px;height:16px}
+@media (max-width:479px){
+  .fp{padding:8px 10px;gap:8px}
+  .fp-play{flex-basis:36px;width:36px;height:36px}
+  .fp-skip{flex-basis:32px;width:32px;height:32px;font-size:11px}
+  .fp-label{display:none}
+  .fp-time{font-size:11px}
+}
+
+/* ---------- Demo badge ---------- */
+.demo-badge{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:90;background:var(--warn-bg);color:var(--warn-fg);border:1px solid var(--warn-fg);border-radius:6px;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.04em;padding:7px 10px;pointer-events:none}
+
+/* ---------- Footer ---------- */
+.site-footer{background:var(--brand);color:var(--brand-ink)}
+.site-footer .inner{max-width:1210px;margin:0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:40px max(16px,env(safe-area-inset-right,0px)) 112px max(16px,env(safe-area-inset-left,0px))}
+.foot-brand{display:flex;align-items:center;gap:14px;color:var(--brand-ink)}
+.foot-brand:hover{text-decoration:none}
+.foot-brand svg{width:90px;height:36px}
+.foot-brand span{font:700 15px/1.2 var(--font);color:var(--brand-ink)}
+.foot-copy{font-size:14px;line-height:20px;color:var(--brand-ink)}
+</style>
+
+<div class="top-stack" id="topStack">
+  <div class="disclaimer" role="note">⚠ DISCLAIMER: This webpage is a clone for DEMO purposes only. There is no audio — only the audio player interface is shown.</div>
+</div>
+
+<header>
+  <nav class="fsp-nav" aria-label="Primary">
+    <button class="fsp-nav__burger" id="mobBtn" aria-label="Open menu" aria-controls="fspMenu" aria-expanded="false"><svg viewBox="0 0 22 18" fill="currentColor" aria-hidden="true"><rect width="22" height="2.4" rx="1"/><rect y="7.8" width="22" height="2.4" rx="1"/><rect y="15.6" width="22" height="2.4" rx="1"/></svg></button>
+    <a class="fsp-nav__brand" href="https://www.fantasysp.com/" aria-label="FantasySP home"><svg xmlns="http://www.w3.org/2000/svg" width="90" height="36" role="img" aria-label="FantasySP" viewBox="0 0 90 36"><g fill="none" fill-rule="evenodd" stroke="none" stroke-width="1"><g fill-rule="nonzero" transform="translate(-101 -46)"><g transform="translate(101.18 46)"><g transform="translate(0 11.52)"><path fill="#FFF" d="M2.54 12.48v-4.7h5.22V5.56H2.54V2.44h5.64V.2H0v12.28h2.54Zm10.12.16c.493 0 .94-.07 1.34-.21.4-.14.673-.283.82-.43v.48h2.38v-5.7c0-1.093-.33-1.94-.99-2.54-.66-.6-1.61-.9-2.85-.9-.6 0-1.167.073-1.7.22-.533.147-.96.32-1.28.52v2.14a4.457 4.457 0 0 1 2.44-.72c.64 0 1.133.127 1.48.38a1.2 1.2 0 0 1 .52 1.02v.5c-.187-.133-.47-.253-.85-.36a4.237 4.237 0 0 0-1.15-.16c-.493 0-.95.07-1.37.21-.42.14-.787.333-1.1.58a2.577 2.577 0 0 0-.73.9 2.62 2.62 0 0 0-.26 1.17c0 .467.087.88.26 1.24.173.36.41.663.71.91s.65.433 1.05.56c.4.127.827.19 1.28.19Zm.58-1.82c-.2 0-.393-.02-.58-.06a1.513 1.513 0 0 1-.5-.2 1.256 1.256 0 0 1-.36-.34.85.85 0 0 1-.14-.5c0-.187.047-.35.14-.49.093-.14.213-.253.36-.34.147-.087.313-.153.5-.2a2.382 2.382 0 0 1 1.55.14c.3.14.503.33.61.57v.64c-.107.24-.31.43-.61.57-.3.14-.623.21-.97.21Zm8.5 1.66V6.82c.107-.387.307-.69.6-.91.293-.22.633-.33 1.02-.33.493 0 .86.147 1.1.44.24.293.36.673.36 1.14v5.32h2.48V6.64c0-1-.273-1.8-.82-2.4-.547-.6-1.327-.9-2.34-.9-.52 0-.99.1-1.41.3-.42.2-.75.44-.99.72v-.82h-2.48v8.94h2.48Zm11.14 0V5.54h1.9v-2h-1.9V1.12H30.4v2.42h-1.7v2h1.7v6.94h2.48Zm6.16.16c.493 0 .94-.07 1.34-.21.4-.14.673-.283.82-.43v.48h2.38v-5.7c0-1.093-.33-1.94-.99-2.54-.66-.6-1.61-.9-2.85-.9-.6 0-1.167.073-1.7.22-.533.147-.96.32-1.28.52v2.14a4.457 4.457 0 0 1 2.44-.72c.64 0 1.133.127 1.48.38a1.2 1.2 0 0 1 .52 1.02v.5c-.187-.133-.47-.253-.85-.36a4.237 4.237 0 0 0-1.15-.16c-.493 0-.95.07-1.37.21-.42.14-.787.333-1.1.58a2.577 2.577 0 0 0-.73.9 2.62 2.62 0 0 0-.26 1.17c0 .467.087.88.26 1.24.173.36.41.663.71.91s.65.433 1.05.56c.4.127.827.19 1.28.19Zm.58-1.82c-.2 0-.393-.02-.58-.06a1.513 1.513 0 0 1-.5-.2 1.256 1.256 0 0 1-.36-.34.85.85 0 0 1-.14-.5c0-.187.047-.35.14-.49.093-.14.213-.253.36-.34.147-.087.313-.153.5-.2a2.382 2.382 0 0 1 1.55.14c.3.14.503.33.61.57v.64c-.107.24-.31.43-.61.57-.3.14-.623.21-.97.21Zm8.8 1.86c.52 0 1.007-.06 1.46-.18a3.56 3.56 0 0 0 1.17-.53c.327-.233.583-.52.77-.86.187-.34.28-.737.28-1.19 0-.72-.2-1.293-.6-1.72-.4-.427-1.027-.76-1.88-1l-1-.3a3.472 3.472 0 0 1-.71-.32c-.167-.107-.25-.28-.25-.52 0-.253.113-.443.34-.57.227-.127.513-.19.86-.19.507 0 .99.103 1.45.31.46.207.89.47 1.29.79V4.14a4.614 4.614 0 0 0-1.3-.6 5.672 5.672 0 0 0-1.56-.2c-.507 0-.973.063-1.4.19-.427.127-.793.31-1.1.55-.307.24-.55.533-.73.88-.18.347-.27.74-.27 1.18 0 .773.227 1.363.68 1.77.453.407 1.073.717 1.86.93l.86.24c.307.107.553.217.74.33.187.113.28.297.28.55 0 .267-.127.46-.38.58-.253.12-.567.18-.94.18-.493 0-1.023-.11-1.59-.33a4.76 4.76 0 0 1-1.49-.91v2.3c.387.293.86.517 1.42.67.56.153 1.14.23 1.74.23Zm9.08 3.1 4.66-12.24h-2.5l-2.04 5.94-2.06-5.94h-2.62l3.42 8.98-1.3 3.26h2.44Z"/><path fill="#FB8F31" d="M71.38 12.68c.653 0 1.263-.077 1.83-.23a4.578 4.578 0 0 0 1.48-.68c.42-.3.75-.68.99-1.14.24-.46.36-.99.36-1.59 0-.92-.24-1.67-.72-2.25-.48-.58-1.24-1.043-2.28-1.39l-1.92-.66c-.427-.147-.76-.31-1-.49s-.36-.463-.36-.85c0-.427.183-.737.55-.93.367-.193.83-.29 1.39-.29.72 0 1.373.117 1.96.35a7.712 7.712 0 0 1 1.68.93V.96a6.565 6.565 0 0 0-1.67-.71C73.063.083 72.38 0 71.62 0c-.6 0-1.163.077-1.69.23-.527.153-.99.38-1.39.68-.4.3-.713.667-.94 1.1-.227.433-.34.937-.34 1.51 0 .507.073.95.22 1.33.147.38.35.713.61 1 .26.287.577.53.95.73.373.2.787.373 1.24.52l1.8.6c.467.173.823.357 1.07.55.247.193.37.49.37.89 0 .48-.207.823-.62 1.03-.413.207-.933.31-1.56.31-.72 0-1.413-.123-2.08-.37a7.412 7.412 0 0 1-1.84-.99v2.52c.44.28 1.003.523 1.69.73.687.207 1.443.31 2.27.31Zm8.98-.2V8.22h2.46c.653 0 1.243-.087 1.77-.26.527-.173.98-.43 1.36-.77.38-.34.673-.757.88-1.25.207-.493.31-1.067.31-1.72s-.103-1.23-.31-1.73c-.207-.5-.5-.92-.88-1.26a3.786 3.786 0 0 0-1.36-.77A5.644 5.644 0 0 0 82.82.2h-5v12.28h2.54Zm2.3-6.44h-2.3V2.38h2.3c.667 0 1.16.167 1.48.5.32.333.48.78.48 1.34 0 .533-.16.97-.48 1.31-.32.34-.813.51-1.48.51Z"/></g><g fill="#FB8F31" transform="translate(63.82)"><path d="M12.999 0C8.072 0 3.518 2.152.139 6.075a.57.57 0 0 0 .025.775c.21.21.523.198.718-.029C4.056 3.134 8.369 1.095 13 1.095c4.63 0 8.945 2.04 12.119 5.726h.001a.478.478 0 0 0 .714.027.57.57 0 0 0 .027-.773C22.484 2.153 17.926 0 13 0Z"/><path d="M12.999 29.295c-4.927 0-9.481 1.843-12.86 5.207a.44.44 0 0 0 .025.664c.21.18.523.17.718-.025 3.174-3.16 7.487-4.908 12.119-4.908 4.63 0 8.945 1.748 12.119 4.908h.001c.102.102.233.15.369.15.124 0 .246-.04.345-.127a.44.44 0 0 0 .027-.662c-3.378-3.363-7.936-5.208-12.863-5.208Z" transform="matrix(1 0 0 -1 0 64.588)"/></g></g></g></g></svg></a>
+    <div class="fsp-nav__links">
+      <a href="https://www.fantasysp.com/nfl/" class="active">NFL</a>
+      <a href="https://www.fantasysp.com/nba/">NBA</a>
+      <a href="https://www.fantasysp.com/mlb/">MLB</a>
+      <a href="https://www.fantasysp.com/nhl/">NHL</a>
+    </div>
+    <label class="fsp-nav__search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5l6 6" stroke-linecap="round"/></svg><input type="text" placeholder="Search..." aria-label="Search" autocomplete="off"></label>
+    <div class="fsp-nav__acct"><a href="https://www.fantasysp.com/login/">Login</a><a class="su" href="https://www.fantasysp.com/sign-up/">Sign Up</a></div>
+  </nav>
+  <div class="fsp-menu" id="fspMenu">
+    <a href="https://www.fantasysp.com/nfl/" class="active">NFL</a>
+    <a href="https://www.fantasysp.com/nba/">NBA</a>
+    <a href="https://www.fantasysp.com/mlb/">MLB</a>
+    <a href="https://www.fantasysp.com/nhl/">NHL</a>
+  </div>
+  <div class="scores" aria-label="NFL scoreboard">
+    <div class="scores__sport">NFL</div>
+    <div class="scores__scroll" id="swScroll">
+      <div class="sw-item"><div class="sw-row"><b>BAL</b><span>o51.5</span></div><div class="sw-row"><b>CIN</b><span>-10.5</span></div><div class="sw-info">8:15PM &bull; AMZN</div></div>
+      <div class="sw-item"><div class="sw-row"><b>NO</b><span>o44.5</span></div><div class="sw-row"><b>ATL</b><span>+3</span></div><div class="sw-info">1:00PM &bull; FOX</div></div>
+      <div class="sw-item"><div class="sw-row"><b>SEA</b><span>o45.5</span></div><div class="sw-row"><b>CAR</b><span>+3.5</span></div><div class="sw-info">1:00PM &bull; CBS/P</div></div>
+      <div class="sw-item"><div class="sw-row"><b>IND</b><span>o40.5</span></div><div class="sw-row"><b>CLE</b><span>-4.5</span></div><div class="sw-info">1:00PM &bull; FOX</div></div>
+      <div class="sw-item"><div class="sw-row"><b>NYG</b><span>o53.5</span></div><div class="sw-row"><b>DAL</b><span>-3.5</span></div><div class="sw-info">1:00PM &bull; FOX</div></div>
+      <div class="sw-item"><div class="sw-row"><b>BUF</b><span>o43.5</span></div><div class="sw-row"><b>MIA</b><span>+17</span></div><div class="sw-info">1:00PM &bull; CBS/P</div></div>
+      <div class="sw-item"><div class="sw-row"><b>MIN</b><span>o37.5</span></div><div class="sw-row"><b>NYJ</b><span>+4.5</span></div><div class="sw-info">1:00PM &bull; CBS/P</div></div>
+      <div class="sw-item"><div class="sw-row"><b>PIT</b><span>o37.5</span></div><div class="sw-row"><b>TEN</b><span>+2.5</span></div><div class="sw-info">1:00PM &bull; CBS/P</div></div>
+      <div class="sw-item"><div class="sw-row"><b>LV</b><span>o46.5</span></div><div class="sw-row"><b>ARI</b><span>+5.5</span></div><div class="sw-info">4:05PM &bull; CBS/P</div></div>
+      <div class="sw-item"><div class="sw-row"><b>DET</b><span>o49.5</span></div><div class="sw-row"><b>CHI</b><span>-5.5</span></div><div class="sw-info">4:25PM &bull; FOX</div></div>
+      <div class="sw-item"><div class="sw-row"><b>PHI</b><span>o40.5</span></div><div class="sw-row"><b>SF</b><span>-16.5</span></div><div class="sw-info">4:25PM &bull; FOX</div></div>
+      <div class="sw-item"><div class="sw-row"><b>HOU</b><span>o41.5</span></div><div class="sw-row"><b>GB</b><span>-3.5</span></div><div class="sw-info">8:15PM &bull; ESPN</div></div>
+      <div class="sw-item"><div class="sw-row"><b>DEN</b><span>o38.5</span></div><div class="sw-row"><b>NE</b><span>+3</span></div><div class="sw-info">8:20PM &bull; NBC/P</div></div>
+      <div class="sw-item"><div class="sw-row"><b>KC</b><span>o43.5</span></div><div class="sw-row"><b>LAC</b><span>+7.5</span></div><div class="sw-info">8:00PM &bull; PEA</div></div>
+      <div class="sw-item"><div class="sw-row"><b>LAR</b><span>o40.5</span></div><div class="sw-row"><b>TB</b><span>+3.5</span></div><div class="sw-info">1:00PM &bull; FOX</div></div>
+      <div class="sw-item"><div class="sw-row"><b>WAS</b><span>o43.5</span></div><div class="sw-row"><b>JAX</b><span>-6.5</span></div><div class="sw-info">4:30PM &bull; NBC/P</div></div>
+    </div>
+    <div class="scores__end"><button id="swLeft" aria-label="Scroll scores left">❰</button><button id="swRight" aria-label="Scroll scores right">❱</button></div>
+  </div>
+</header>
+
+<div class="fsp-wrap">
+  <main class="fsp-main" id="main">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="https://www.fantasysp.com/" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 9.5V20h5v-5.5h3V20h5V9.5"/></svg></a></li>
+        <li><a href="https://www.fantasysp.com/nfl/">NFL</a></li>
+        <li><a href="https://www.fantasysp.com/source/FantasySP">News</a></li>
+        <li><a href="https://www.fantasysp.com/news/nfl/3057798/week-17-fantasy-football-tight-end" aria-current="page">Week 17 Fantasy Football Tight End Waivers: Streaming Options for Championship Week</a></li>
+      </ol>
+    </nav>
+
+    <article class="story-card">
+      <div class="story">
+        <h1 id="articleTitle">Week 17 Fantasy Football Tight End Waivers: Streaming Options for Championship Week</h1>
+        <h2 class="dek">Four of the top tight end names on the waiver wire heading into championship week in many fantasy leagues.</h2>
+        <div class="info">
+          <a class="writer" href="https://www.fantasysp.com/author/daniel-hepner">Daniel Hepner</a>
+          <a class="tw" href="https://twitter.com/hepssports" target="_blank" rel="noopener noreferrer" aria-label="Follow Daniel Hepner on Twitter"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.6 4.6c-.9.4-1.8.6-2.8.8 1-.6 1.8-1.6 2.1-2.7-.9.6-2 1-3.1 1.2a4.9 4.9 0 0 0-8.4 4.5C7.4 8.2 3.8 6.3 1.4 3.3a4.9 4.9 0 0 0 1.5 6.6c-.8 0-1.6-.3-2.2-.6 0 2.4 1.7 4.4 3.9 4.8-.7.2-1.5.2-2.2.1.6 2 2.4 3.4 4.6 3.4A9.9 9.9 0 0 1 0 19.5 14 14 0 0 0 7.5 21.7c9.1 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.1-2.5z"/></svg></a>
+          <time datetime="2026-12-28T13:42:49-05:00">Dec 28th 1:42 PM EST</time>.
+          <span class="cat">NFL &bull; Fantasy</span>
+        </div>
+
+        <!-- Instaread inline player -->
+        <div class="ir-player" id="irInline" aria-label="Audio player">
+          <div class="ir-main">
+            <div class="ir-title">Listen to audio version of this article</div>
+            <div class="ir-row">
+              <button class="ir-play" id="irPlay" aria-label="Play audio" data-play><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2.2v11.6c0 .6.7 1 1.2.7l9-5.8c.5-.3.5-1 0-1.3l-9-5.9C4.7 1.2 4 1.6 4 2.2z"/></svg></button>
+              <div class="ir-wave" id="irWave" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+            </div>
+            <div class="ir-foot">
+              <span class="ir-time" id="irTime">0:00 / 0:00</span>
+              <span class="ir-mark"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAoCAYAAADt5povAAAD60lEQVR42tWXW2hcRRjHfzNzdrPaZncbmwtWNg3eWlEIQYu5mZaij1q0eGlLEpIQirX0wSdvUKggghfMgyJaW/C5aKQP4rPRtdFIbPtSkyJJrE2bi9KSPXsuMz7k0uzu2XWz2Qb8YOAwc+b7z/ef//fNjDDGGDbQ5EaArI7IWj3w1deDnP32O4QQGAMi6+e1muukeerJvRx66cXgCC/9Psb3Q0lAYEmJlBK1rqaQWSRmRCiFpGbrVo4eOUykooL1bq8xhviWOAaDQAQAWpKr01c5cLATgVwiYBlUrPk7ZS/Q3XWAt15/LThC39fU1FTz7jtvEwmHMSWArP7W2qeutqYApQjSqTTJ5DAhS61bnZ7r0tTUSH0ikQdQCf6+8Q+ffn4KYwRLtJdstr1Ab/ch9uzuCAY0gBCSSCRS0JHWenGBcrUCc6kVaMKhUP7EF2ax5TPf17iuQ7QySrQyiuc4aN8PSG9zy1+Wj8wIBWiRD8wnHoty7OjLPNHWghCCoR+TfDTwMTNz8yiVu+eL/kR+wGUygvJJSsmJ42+yd8+t/Xhu39PUVlfzyrFX8bRBiNzZIiuXi6LU8zx2PHg/uzvac8baWpt55OGdeK4bAJYbgCyGUmMMscpKlAyu9bFoNLAqBVEqi6FUKcX45T+YmZ/PGbtx8yaXxsZRlhW4mJIoVUpxZXqa994fYCFlr/Sn0w4ffDjAxOSVQNGsS6UV4TCD35zl8vgY7a0tIAVDPyQZ/e0CoYoIGF0+la4kvDH8PDJKcnhkJfJwOBwIlo9Sq9jEl1LS0ryLTXfewbIPIcC204yMjOJ63mJHOSjVxhC2FCeOv8E9d2/LGLt2fYZnnn2etOsiswBLVulyufI8PzBHC80rSaWFTADCyEDIkhP/v+5kRoChjIlfGE4sRSI2htKCdN8OSsX/i1IEwoiyUpodQgZgbV0teo2X+0KUagw1dbX5AVtbmqmKx/B9vW5KtdZEN2+mo601P+D2RIK+ni4cx8b3c6tK4BUioM/XmrRt09V5kAfuu7fwadHX240QgpOnvmR2bg6QaKNRGHzPz1mI9j0cJ00qlUJIgcAQj8c40t/D4f7eIBEFv1gmpqb46dww16avA4apP//i/MWLRCIVGbfPtO3w0I6dJBLb8NHUVlez67FHaaivz6fa4p5Iv4z8ygudPShpLZ5CS7Nc1+P0yU9ob3m8qD23ihWH4ziElIVlhdBaYwwoJREGPNe5PU9ugyFl21TFYtxVtQXbttF6bWlUdIS+72NJyf79++jv60YpxWdfnObMmcGVM7G4YlDkHk5MTjIzO0tTY2NG/+j5C0QrN9GwvaG8gOWyfwGKXLfRWmS4qAAAAABJRU5ErkJggg==" alt="">Instaread</span>
+            </div>
+          </div>
+          <div class="ir-ad">
+            <span>Sponsored by</span>
+            <img src="data:image/jpeg;base64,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" width="420" height="128" alt="Netflix advertisement">
+          </div>
+        </div>
+
+        <div id="articleBody">
+<p>Though tight end is a position at which many fantasy owners stream, or at least play a rotation, the best rosters often feature one of the top players. Guys like <a href="https://www.fantasysp.com/nfl_player_news/Brock_Bowers/">Brock Bowers</a> and <a href="https://www.fantasysp.com/nfl_player_news/Trey_McBride/">Trey McBride</a> lead that category this season, even if both guys haven't always been at their best (either because of injury or ineffective quarterback play).</p>
+<p>For those who are in need at tight end, there aren't many great option waiting on the waiver wire. It's more about playing matchups at this point; only a few guys are worth your undying loyalty in your lineup.</p>
+<p>Below are four tight ends on waivers ahead of Week 17. Statistics <a href="https://www.nfl.com/stats/team-stats/defense/passing/2026/reg/all">come from NFL.com</a>; fantasy points and rankings <a href="https://www.fantasypros.com/nfl/points-allowed.php">come from FantasyPros</a>.</p>
+<p><em><a href="https://www.fantasysp.com/waiver-wire/football/QB">FantasySP's waiver wire tool</a> shows who managers are adding most.</em></p>
+
+<h3><a href="https://www.fantasysp.com/nfl_player_news/Juwan_Johnson/">Juwan Johnson</a>, New Orleans Saints</h3>
+<p>Johnson struggled for most of the year but has improved lately, turning his lone Week 16 catch against the Cardinals into a 42-yard touchdown.</p>
+<p>The Falcons and Bucs, two average matchups, close his schedule, and he usually needs a score to deliver.</p>
+<p>Deeper-league managers short at the spot can use him as a fallback, not a first choice.</p>
+
+<h3><a href="https://www.fantasysp.com/nfl_player_news/Jonnu_Smith/">Jonnu Smith</a>, Green Bay Packers</h3>
+<p>Smith has just 13 catches, 142 yards and no touchdowns, though Sunday brought his best line yet: five grabs for 35 yards.</p>
+<p>With <a href="https://www.fantasysp.com/nfl_player_news/Tucker_Kraft/">Tucker Kraft</a> done for the year, Smith leads the Packers' tight ends, but two strong wideouts soak up most targets.</p>
+<p>Houston, still tough on the position, comes next; a Week 18 trip to face the Lions looks better, yet he remains a low-end streamer.</p>
+<p>Most managers can pass, since other Packers should get the passing looks.</p>
+
+<h3><a href="https://www.fantasysp.com/nfl_player_news/Brevyn_Spann-Ford/">Brevyn Spann-Ford</a>, Dallas Cowboys</h3>
+<p><a href="https://www.fantasysp.com/nfl_player_news/Jake_Ferguson/">Jake Ferguson</a>'s struggles and move to IR put Spann-Ford in the spotlight, and on Sunday night he caught all six targets for 93 yards and a touchdown, by far his best game.</p>
+<p>Two top receivers still rank ahead of him, though <a href="https://www.fantasysp.com/nfl_player_news/CeeDee_Lamb/">CeeDee Lamb</a> is questionable for Week 17 with a concussion.</p>
+<p>The Giants are a middling Week 17 opponent; the Commanders, weak against tight ends, only matter in leagues that play Week 18.</p>
+<p>Consider him a name for next season and leave him on waivers.</p>
+
+<h3><a href="https://www.fantasysp.com/nfl_player_news/Ian_Thomas/">Ian Thomas</a>, Las Vegas Raiders</h3>
+<p>Thomas had not topped three catches in a game since 2021, but with <a href="https://www.fantasysp.com/nfl_player_news/Michael_Mayer/">Michael Mayer</a> hurt he caught all eight targets for 65 yards before a hit to the head ended his day.</p>
+<p>He is now in concussion protocol, and the Raiders, out of the playoff race, may sit him.</p>
+<p>A possible Mayer return next week would also slash his snaps.</p>
+<p>With titles at stake, skip him; Week 16 looks like a one-off.</p>
+        </div>
+        <div class="tags"><a href="https://www.fantasysp.com/tags/nfl/2026-week-17">#2026-week-17</a> <a href="https://www.fantasysp.com/tags/nfl/waivers">#waivers</a></div>
+      </div>
+    </article>
+  </main>
+
+  <aside class="fsp-side" aria-label="Sidebar">
+    <section class="rail-box">
+      <div class="rail-head"><h2>Latest from FSP</h2></div>
+      <ul class="latest">
+        <li><a href="https://www.fantasysp.com/news/nba/3057805/warriors-acquire-anthony-davis-from-wizards">Warriors Acquire Anthony Davis from Wizards: Fantasy Basketball Winners and Losers</a><div class="byline">By Morgan Rode <span class="badge">NBA</span></div></li>
+        <li><a href="https://www.fantasysp.com/news/nfl/3057804/week-17-fantasy-football-projections-waiver">Week 17 Fantasy Football Projections: Waiver Wire Targets at QB, RB, WR and TE</a><div class="byline">By Morgan Rode <span class="badge">NFL</span></div></li>
+        <li><a href="https://www.fantasysp.com/news/nfl/3057803/week-17-fantasy-football-faab-which">Week 17 Fantasy Football FAAB: Which Waiver Targets Should You Splurge for?</a><div class="byline">By Daniel Hepner <span class="badge">NFL</span></div></li>
+        <li><a href="https://www.fantasysp.com/news/nfl/3057802/week-17-fantasy-football-k-and">Week 17 Fantasy Football K and DST Streamers: Attacking the Cardinals and Dolphins</a><div class="byline">By Daniel Hepner <span class="badge">NFL</span></div></li>
+        <li><a href="https://www.fantasysp.com/news/nba/3057801/fantasy-basketball-tuesday-waiver-wire-adds">Fantasy Basketball Tuesday Waiver Wire Adds: Grayson Allen, Tari Eason, and More</a><div class="byline">By Morgan Rode <span class="badge">NBA</span></div></li>
+        <li><a href="https://www.fantasysp.com/news/nhl/3057800/fantasy-hockey-news-toronto-fires-hiller">Fantasy Hockey News: Toronto Fires Hiller, Plus Injury Updates Around the League</a><div class="byline">By Sheldon Moody <span class="badge">NHL</span></div></li>
+      </ul>
+    </section>
+
+    <section class="rail-box">
+      <div class="rail-head"><h2>Waiver Trends</h2><a href="https://www.fantasysp.com/waiver-wire/football">More Trends</a></div>
+      <div class="wtabs" role="tablist">
+        <button role="tab" id="tabAdd" aria-selected="true" aria-controls="paneAdd">Most Added</button>
+        <button role="tab" id="tabDrop" aria-selected="false" aria-controls="paneDrop">Most Dropped</button>
+      </div>
+      <div class="wpane" id="paneAdd" role="tabpanel" aria-labelledby="tabAdd">
+        <table><tbody><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Audric_Estimé/">Audric Estimé</a> <small>NO</small> <small>RB</small></td><td class="num up">+15.3</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Antonio_Williams/">Antonio Williams</a> <small>WAS</small> <small>WR</small></td><td class="num up">+8.5</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Bills_DST/">Bills DST</a> <small>BUF</small> <small>DST</small></td><td class="num up">+7.0</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Chiefs_DST/">Chiefs DST</a> <small>KC</small> <small>DST</small></td><td class="num up">+5.9</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Ja%27Kobi_Lane/">Ja&#x27;Kobi Lane</a> <small>BAL</small> <small>WR</small></td><td class="num up">+4.0</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Jameis_Winston/">Jameis Winston</a> <small>NYG</small> <small>QB</small></td><td class="num up">+3.3</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Caleb_Douglas/">Caleb Douglas</a> <small>MIA</small> <small>WR</small></td><td class="num up">+2.5</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Jeremiyah_Love/">Jeremiyah Love</a> <small>ARI</small> <small>RB</small></td><td class="num up">+2.4</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Matt_Gay/">Matt Gay</a> <small>LV</small> <small>K</small></td><td class="num up">+2.1</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Broncos_DST/">Broncos DST</a> <small>DEN</small> <small>DST</small></td><td class="num up">+2.1</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Jaguars_DST/">Jaguars DST</a> <small>JAC</small> <small>DST</small></td><td class="num up">+1.8</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Browns_DST/">Browns DST</a> <small>CLE</small> <small>DST</small></td><td class="num up">+1.6</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Rams_DST/">Rams DST</a> <small>LAR</small> <small>DST</small></td><td class="num up">+1.6</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Evan_McPherson/">Evan McPherson</a> <small>CIN</small> <small>K</small></td><td class="num up">+1.5</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Raiders_DST/">Raiders DST</a> <small>LV</small> <small>DST</small></td><td class="num up">+1.5</td></tr></tbody></table>
+      </div>
+      <div class="wpane" id="paneDrop" role="tabpanel" aria-labelledby="tabDrop" hidden>
+        <table><tbody><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Saints_DST/">Saints DST</a> <small>NO</small> <small>DST</small></td><td class="num down">-6.5</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Buccaneers_DST/">Buccaneers DST</a> <small>TB</small> <small>DST</small></td><td class="num down">-6.4</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Lions_DST/">Lions DST</a> <small>DET</small> <small>DST</small></td><td class="num down">-4.9</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Texans_DST/">Texans DST</a> <small>HOU</small> <small>DST</small></td><td class="num down">-4.4</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Brian_Robinson/">Brian Robinson</a> <small>ATL</small> <small>RB</small></td><td class="num down">-4.1</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Xavier_Restrepo/">Xavier Restrepo</a> <small>TEN</small> <small>WR</small></td><td class="num down">-3.9</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Ravens_DST/">Ravens DST</a> <small>BAL</small> <small>DST</small></td><td class="num down">-3.8</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Chargers_DST/">Chargers DST</a> <small>LAC</small> <small>DST</small></td><td class="num down">-3.2</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Gunnar_Helm/">Gunnar Helm</a> <small>TEN</small> <small>TE</small></td><td class="num down">-3.0</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Kyle_Monangai/">Kyle Monangai</a> <small>CHI</small> <small>RB</small></td><td class="num down">-2.6</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Cam_Ward/">Cam Ward</a> <small>TEN</small> <small>QB</small></td><td class="num down">-2.5</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Devaughn_Vele/">Devaughn Vele</a> <small>NO</small> <small>WR</small></td><td class="num down">-2.4</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Tommy_Tremble/">Tommy Tremble</a> <small>CAR</small> <small>TE</small></td><td class="num down">-2.4</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Panthers_DST/">Panthers DST</a> <small>CAR</small> <small>DST</small></td><td class="num down">-2.2</td></tr><tr><td><a href="https://www.fantasysp.com/nfl_player_news/Bucky_Irving/">Bucky Irving</a> <small>TB</small> <small>RB</small></td><td class="num down">-2.0</td></tr></tbody></table>
+      </div>
+    </section>
+
+    <section class="rail-box">
+      <div class="rail-head"><h2>Player News</h2></div>
+      <div class="pills" aria-hidden="true"><span>ALL</span><span class="active">NFL</span><span>MLB</span><span>NBA</span><span>NHL</span></div>
+      <ul class="pnews">
+        <li><div class="ph"><a href="https://www.fantasysp.com/nfl_player_news/Jameis_Winston/">Jameis Winston</a><span>QB &bull; NYG</span></div><p>Jameis Winston Holds Key to Giants’ Playoff Hopes</p><div class="src">@DDuggan21</div></li>
+        <li><div class="ph"><a href="https://www.fantasysp.com/nfl_player_news/Jeremiyah_Love/">Jeremiyah Love</a><span>RB &bull; ARI</span></div><p>Tweet Predicts Backlash for Cardinals GM Over Jeremiyah Love’s Record RB Pay</p><div class="src">@AndrewBrandt</div></li>
+        <li><div class="ph"><a href="https://www.fantasysp.com/nfl_player_news/Travis_Hunter/">Travis Hunter</a><span>CB &bull; JAC</span></div><p>Jaguars’ Travis Hunter Earns First Pro Bowl Nod After Injury Comeback</p><div class="src">@CameronWolfe</div></li>
+        <li><div class="ph"><a href="https://www.fantasysp.com/nfl_player_news/Parker_Washington/">Parker Washington</a><span>WR &bull; JAC</span></div><p>Trevor Lawrence Confident in Connection With Parker Washington</p><div class="src">@ProFootballTalk</div></li>
+        <li><div class="ph"><a href="https://www.fantasysp.com/nfl_player_news/Jahmyr_Gibbs/">Jahmyr Gibbs</a><span>RB &bull; DET</span></div><p>Cardinals Part Ways With GM Monti Ossenfort After Tenure Marked by 2023 Draft Trade</p><div class="src">@ProFootballTalk</div></li>
+        <li><div class="ph"><a href="https://www.fantasysp.com/nfl_player_news/Jameson_Williams/">Jameson Williams</a><span>WR &bull; DET</span></div><p>Is Jameson Williams Better Than Your Team’s Top Receiver?</p><div class="src">@PrideOfDetroit</div></li>
+      </ul>
+    </section>
+  </aside>
+</div>
+
+<footer class="site-footer">
+  <div class="inner">
+    <a class="foot-brand" href="https://www.fantasysp.com/" aria-label="FantasySP"><svg xmlns="http://www.w3.org/2000/svg" width="90" height="36" aria-hidden="true" viewBox="0 0 90 36"><g fill="none" fill-rule="evenodd" stroke="none" stroke-width="1"><g fill-rule="nonzero" transform="translate(-101 -46)"><g transform="translate(101.18 46)"><g transform="translate(0 11.52)"><path fill="#0A1529" d="M2.54 12.48v-4.7h5.22V5.56H2.54V2.44h5.64V.2H0v12.28h2.54Zm10.12.16c.493 0 .94-.07 1.34-.21.4-.14.673-.283.82-.43v.48h2.38v-5.7c0-1.093-.33-1.94-.99-2.54-.66-.6-1.61-.9-2.85-.9-.6 0-1.167.073-1.7.22-.533.147-.96.32-1.28.52v2.14a4.457 4.457 0 0 1 2.44-.72c.64 0 1.133.127 1.48.38a1.2 1.2 0 0 1 .52 1.02v.5c-.187-.133-.47-.253-.85-.36a4.237 4.237 0 0 0-1.15-.16c-.493 0-.95.07-1.37.21-.42.14-.787.333-1.1.58a2.577 2.577 0 0 0-.73.9 2.62 2.62 0 0 0-.26 1.17c0 .467.087.88.26 1.24.173.36.41.663.71.91s.65.433 1.05.56c.4.127.827.19 1.28.19Zm.58-1.82c-.2 0-.393-.02-.58-.06a1.513 1.513 0 0 1-.5-.2 1.256 1.256 0 0 1-.36-.34.85.85 0 0 1-.14-.5c0-.187.047-.35.14-.49.093-.14.213-.253.36-.34.147-.087.313-.153.5-.2a2.382 2.382 0 0 1 1.55.14c.3.14.503.33.61.57v.64c-.107.24-.31.43-.61.57-.3.14-.623.21-.97.21Zm8.5 1.66V6.82c.107-.387.307-.69.6-.91.293-.22.633-.33 1.02-.33.493 0 .86.147 1.1.44.24.293.36.673.36 1.14v5.32h2.48V6.64c0-1-.273-1.8-.82-2.4-.547-.6-1.327-.9-2.34-.9-.52 0-.99.1-1.41.3-.42.2-.75.44-.99.72v-.82h-2.48v8.94h2.48Zm11.14 0V5.54h1.9v-2h-1.9V1.12H30.4v2.42h-1.7v2h1.7v6.94h2.48Zm6.16.16c.493 0 .94-.07 1.34-.21.4-.14.673-.283.82-.43v.48h2.38v-5.7c0-1.093-.33-1.94-.99-2.54-.66-.6-1.61-.9-2.85-.9-.6 0-1.167.073-1.7.22-.533.147-.96.32-1.28.52v2.14a4.457 4.457 0 0 1 2.44-.72c.64 0 1.133.127 1.48.38a1.2 1.2 0 0 1 .52 1.02v.5c-.187-.133-.47-.253-.85-.36a4.237 4.237 0 0 0-1.15-.16c-.493 0-.95.07-1.37.21-.42.14-.787.333-1.1.58a2.577 2.577 0 0 0-.73.9 2.62 2.62 0 0 0-.26 1.17c0 .467.087.88.26 1.24.173.36.41.663.71.91s.65.433 1.05.56c.4.127.827.19 1.28.19Zm.58-1.82c-.2 0-.393-.02-.58-.06a1.513 1.513 0 0 1-.5-.2 1.256 1.256 0 0 1-.36-.34.85.85 0 0 1-.14-.5c0-.187.047-.35.14-.49.093-.14.213-.253.36-.34.147-.087.313-.153.5-.2a2.382 2.382 0 0 1 1.55.14c.3.14.503.33.61.57v.64c-.107.24-.31.43-.61.57-.3.14-.623.21-.97.21Zm8.8 1.86c.52 0 1.007-.06 1.46-.18a3.56 3.56 0 0 0 1.17-.53c.327-.233.583-.52.77-.86.187-.34.28-.737.28-1.19 0-.72-.2-1.293-.6-1.72-.4-.427-1.027-.76-1.88-1l-1-.3a3.472 3.472 0 0 1-.71-.32c-.167-.107-.25-.28-.25-.52 0-.253.113-.443.34-.57.227-.127.513-.19.86-.19.507 0 .99.103 1.45.31.46.207.89.47 1.29.79V4.14a4.614 4.614 0 0 0-1.3-.6 5.672 5.672 0 0 0-1.56-.2c-.507 0-.973.063-1.4.19-.427.127-.793.31-1.1.55-.307.24-.55.533-.73.88-.18.347-.27.74-.27 1.18 0 .773.227 1.363.68 1.77.453.407 1.073.717 1.86.93l.86.24c.307.107.553.217.74.33.187.113.28.297.28.55 0 .267-.127.46-.38.58-.253.12-.567.18-.94.18-.493 0-1.023-.11-1.59-.33a4.76 4.76 0 0 1-1.49-.91v2.3c.387.293.86.517 1.42.67.56.153 1.14.23 1.74.23Zm9.08 3.1 4.66-12.24h-2.5l-2.04 5.94-2.06-5.94h-2.62l3.42 8.98-1.3 3.26h2.44Z"/><path fill="#0A1529" d="M71.38 12.68c.653 0 1.263-.077 1.83-.23a4.578 4.578 0 0 0 1.48-.68c.42-.3.75-.68.99-1.14.24-.46.36-.99.36-1.59 0-.92-.24-1.67-.72-2.25-.48-.58-1.24-1.043-2.28-1.39l-1.92-.66c-.427-.147-.76-.31-1-.49s-.36-.463-.36-.85c0-.427.183-.737.55-.93.367-.193.83-.29 1.39-.29.72 0 1.373.117 1.96.35a7.712 7.712 0 0 1 1.68.93V.96a6.565 6.565 0 0 0-1.67-.71C73.063.083 72.38 0 71.62 0c-.6 0-1.163.077-1.69.23-.527.153-.99.38-1.39.68-.4.3-.713.667-.94 1.1-.227.433-.34.937-.34 1.51 0 .507.073.95.22 1.33.147.38.35.713.61 1 .26.287.577.53.95.73.373.2.787.373 1.24.52l1.8.6c.467.173.823.357 1.07.55.247.193.37.49.37.89 0 .48-.207.823-.62 1.03-.413.207-.933.31-1.56.31-.72 0-1.413-.123-2.08-.37a7.412 7.412 0 0 1-1.84-.99v2.52c.44.28 1.003.523 1.69.73.687.207 1.443.31 2.27.31Zm8.98-.2V8.22h2.46c.653 0 1.243-.087 1.77-.26.527-.173.98-.43 1.36-.77.38-.34.673-.757.88-1.25.207-.493.31-1.067.31-1.72s-.103-1.23-.31-1.73c-.207-.5-.5-.92-.88-1.26a3.786 3.786 0 0 0-1.36-.77A5.644 5.644 0 0 0 82.82.2h-5v12.28h2.54Zm2.3-6.44h-2.3V2.38h2.3c.667 0 1.16.167 1.48.5.32.333.48.78.48 1.34 0 .533-.16.97-.48 1.31-.32.34-.813.51-1.48.51Z"/></g><g fill="#0A1529" transform="translate(63.82)"><path d="M12.999 0C8.072 0 3.518 2.152.139 6.075a.57.57 0 0 0 .025.775c.21.21.523.198.718-.029C4.056 3.134 8.369 1.095 13 1.095c4.63 0 8.945 2.04 12.119 5.726h.001a.478.478 0 0 0 .714.027.57.57 0 0 0 .027-.773C22.484 2.153 17.926 0 13 0Z"/><path d="M12.999 29.295c-4.927 0-9.481 1.843-12.86 5.207a.44.44 0 0 0 .025.664c.21.18.523.17.718-.025 3.174-3.16 7.487-4.908 12.119-4.908 4.63 0 8.945 1.748 12.119 4.908h.001c.102.102.233.15.369.15.124 0 .246-.04.345-.127a.44.44 0 0 0 .027-.662c-3.378-3.363-7.936-5.208-12.863-5.208Z" transform="matrix(1 0 0 -1 0 64.588)"/></g></g></g></g></svg><span>FantasySP</span></a>
+    <p class="foot-copy">© 2026 Instaread Demo Factory — Original layout built for demonstration purposes only.</p>
+  </div>
+</footer>
+
+<!-- Floating player -->
+<div class="fp" id="fp" aria-label="Floating audio player" aria-hidden="true">
+  <button class="fp-play" id="fpPlay" aria-label="Play audio" data-play><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2.2v11.6c0 .6.7 1 1.2.7l9-5.8c.5-.3.5-1 0-1.3l-9-5.9C4.7 1.2 4 1.6 4 2.2z"/></svg></button>
+  <div class="fp-mid">
+    <div class="fp-top">
+      <span class="fp-label">Now playing</span>
+      <div class="fp-mq" id="fpMq"><span id="fpMqText">Week 17 Fantasy Football Tight End Waivers: Streaming Options for Championship Week</span></div>
+    </div>
+    <div class="fp-bot">
+      <div class="fp-track" id="fpTrack" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fp-fill" id="fpFill"></div><div class="fp-knob" id="fpKnob"></div></div>
+      <span class="fp-time" id="fpTime">0:00 / 0:00</span>
+    </div>
+  </div>
+  <button class="fp-skip" id="fpBack" aria-label="Back 15 seconds">−15</button>
+  <button class="fp-skip" id="fpFwd" aria-label="Forward 15 seconds">+15</button>
+  <button class="fp-close" id="fpClose" aria-label="Close player"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+</div>
+
+<div class="demo-badge" id="demoBadge">VISUAL DEMO ONLY - NO AUDIO</div>
+
+<script>
+(function(){
+  var PLAY='<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2.2v11.6c0 .6.7 1 1.2.7l9-5.8c.5-.3.5-1 0-1.3l-9-5.9C4.7 1.2 4 1.6 4 2.2z"/></svg>', PAUSE='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="9.4" y="2" width="3.6" height="12" rx="1" fill="currentColor"/></svg>';
+  var root=document.documentElement;
+  var stack=document.getElementById('topStack');
+
+  /* ---- sticky stack height ---- */
+  function setStack(){ root.style.setProperty('--stack-h', stack.offsetHeight+'px'); }
+  setStack();
+  if (window.ResizeObserver) new ResizeObserver(setStack).observe(stack); else window.addEventListener('resize',setStack);
+
+  /* ---- mobile menu ---- */
+  var menu=document.getElementById('fspMenu'), mob=document.getElementById('mobBtn');
+  mob.addEventListener('click',function(){ var open=!menu.classList.contains('open'); menu.classList.toggle('open',open); mob.setAttribute('aria-expanded',open?'true':'false'); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ menu.classList.remove('open'); mob.setAttribute('aria-expanded','false'); } });
+
+  /* ---- score ticker arrows ---- */
+  var sw=document.getElementById('swScroll');
+  document.getElementById('swLeft').addEventListener('click',function(){ sw.scrollBy({left:-326,behavior:'smooth'}); });
+  document.getElementById('swRight').addEventListener('click',function(){ sw.scrollBy({left:326,behavior:'smooth'}); });
+
+  /* ---- waiver trend tabs ---- */
+  var tabs=[document.getElementById('tabAdd'),document.getElementById('tabDrop')], panes=[document.getElementById('paneAdd'),document.getElementById('paneDrop')];
+  tabs.forEach(function(t,i){ t.addEventListener('click',function(){ tabs.forEach(function(x,j){ x.setAttribute('aria-selected',i===j?'true':'false'); panes[j].hidden=(i!==j); }); }); });
+
+  /* ---- simulated audio state ---- */
+  var words=955;
+  var state={dur:Math.max(60,Math.round(words/155*60)), t:0, playing:false, last:0};
+  function fmt(s){ s=Math.max(0,Math.floor(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+
+  /* ---- waveform ---- */
+  var wave=document.getElementById('irWave'), bars=[], heights=[];
+  var seed=20261228; function rnd(){ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; }
+  for(var i=0;i<400;i++){
+    var env=0.55+0.45*Math.sin(i*0.21)*Math.sin(i*0.047+1.3);
+    var h=0.18+0.82*Math.min(1,Math.max(0, env*(0.45+0.75*rnd())));
+    heights.push(h);
+  }
+  function buildWave(){
+    var w=wave.clientWidth; if(!w) return;
+    var n=Math.floor((w+3)/5);
+    if(n===bars.length) return;
+    wave.textContent=''; bars=[];
+    var frag=document.createDocumentFragment();
+    for(var i=0;i<n;i++){
+      var b=document.createElement('span'); b.className='ir-bar';
+      b.style.left=(i*5)+'px'; b.style.height=Math.round(heights[i%heights.length]*40)+'px';
+      frag.appendChild(b); bars.push(b);
+    }
+    wave.appendChild(frag); render();
+  }
+  if (window.ResizeObserver) new ResizeObserver(buildWave).observe(wave); else window.addEventListener('resize',buildWave);
+
+  var playBtns=[].slice.call(document.querySelectorAll('[data-play]'));
+  var irTime=document.getElementById('irTime'), fpTime=document.getElementById('fpTime');
+  var fpFill=document.getElementById('fpFill'), fpKnob=document.getElementById('fpKnob'), fpTrack=document.getElementById('fpTrack');
+  var lastPlaying=null;
+  function render(){
+    var p=state.t/state.dur, n=bars.length, on=Math.round(p*n);
+    for(var i=0;i<n;i++){
+      bars[i].classList.toggle('on', i<on);
+      bars[i].classList.toggle('live', state.playing && i>=on-3 && i<on);
+    }
+    var txt=fmt(state.t)+' / '+fmt(state.dur);
+    irTime.textContent=txt; fpTime.textContent=txt;
+    fpFill.style.width=(p*100)+'%'; fpKnob.style.left=(p*100)+'%';
+    var pct=Math.round(p*100); wave.setAttribute('aria-valuenow',pct); fpTrack.setAttribute('aria-valuenow',pct);
+    if(lastPlaying!==state.playing){
+      lastPlaying=state.playing;
+      playBtns.forEach(function(b){ b.innerHTML=state.playing?PAUSE:PLAY; b.setAttribute('aria-label',state.playing?'Pause audio':'Play audio'); });
+    }
+  }
+  function tick(now){
+    if(!state.playing) return;
+    state.t+= (now-state.last)/1000; state.last=now;
+    if(state.t>=state.dur){ state.t=0; state.playing=false; }
+    render();
+    if(state.playing) requestAnimationFrame(tick);
+  }
+  function setPlaying(on){
+    state.playing=on;
+    if(on){ closed=false; state.last=performance.now(); requestAnimationFrame(tick); }
+    render(); updateFloat();
+  }
+  playBtns.forEach(function(b){ b.addEventListener('click',function(){ setPlaying(!state.playing); }); });
+  function seek(t){ state.t=Math.min(state.dur-0.01,Math.max(0,t)); state.last=performance.now(); render(); }
+  document.getElementById('fpBack').addEventListener('click',function(){ seek(state.t-15); });
+  document.getElementById('fpFwd').addEventListener('click',function(){ seek(state.t+15); });
+
+  function scrub(el){
+    var drag=false;
+    function at(e){ var r=el.getBoundingClientRect(); seek((e.clientX-r.left)/r.width*state.dur); }
+    el.addEventListener('pointerdown',function(e){ drag=true; try{el.setPointerCapture(e.pointerId);}catch(_){} at(e); });
+    el.addEventListener('pointermove',function(e){ if(drag) at(e); });
+    el.addEventListener('pointerup',function(){ drag=false; });
+    el.addEventListener('pointercancel',function(){ drag=false; });
+    el.addEventListener('keydown',function(e){
+      if(e.key==='ArrowRight'){ seek(state.t+5); e.preventDefault(); }
+      else if(e.key==='ArrowLeft'){ seek(state.t-5); e.preventDefault(); }
+      else if(e.key===' '||e.key==='Enter'){ setPlaying(!state.playing); e.preventDefault(); }
+    });
+  }
+  scrub(wave); scrub(fpTrack);
+
+  /* ---- floating player ---- */
+  var fp=document.getElementById('fp'), inline=document.getElementById('irInline'), badge=document.getElementById('demoBadge');
+  var closed=false;
+  document.getElementById('fpClose').addEventListener('click',function(){ closed=true; setPlaying(false); });
+  function placeFloat(){
+    var vw=document.documentElement.clientWidth;
+    var w=fp.offsetWidth, left=(vw-w)/2, right=left+w;
+    var br=badge.getBoundingClientRect();
+    var gapBottom=window.innerHeight-br.bottom;
+    var bottom = right > br.left-8 ? (window.innerHeight-br.top)+10 : gapBottom;
+    root.style.setProperty('--fp-bottom', Math.round(bottom)+'px');
+  }
+  function updateFloat(){
+    var r=inline.getBoundingClientRect();
+    var show=!closed && r.bottom < stack.offsetHeight;
+    fp.classList.toggle('show',show);
+    fp.setAttribute('aria-hidden',show?'false':'true');
+    fp.inert=!show;
+  }
+  var ticking=false;
+  window.addEventListener('scroll',function(){ if(!ticking){ ticking=true; requestAnimationFrame(function(){ ticking=false; updateFloat(); }); } },{passive:true});
+  window.addEventListener('resize',function(){ placeFloat(); updateFloat(); setMarquee(); });
+
+  /* ---- marquee headline ---- */
+  var mq=document.getElementById('fpMq'), mqt=document.getElementById('fpMqText');
+  function setMarquee(){
+    var over=mqt.scrollWidth-mq.clientWidth;
+    if(over>4){ mq.classList.add('scroll'); mq.style.setProperty('--mq-shift',(-over-8)+'px'); mq.style.setProperty('--mq-d',Math.max(5,over/18)+'s'); }
+    else mq.classList.remove('scroll');
+  }
+
+  placeFloat(); updateFloat(); render(); buildWave(); setMarquee();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ setStack(); buildWave(); setMarquee(); placeFloat(); });
+})();
+</script>

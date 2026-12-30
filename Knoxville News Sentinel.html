@@ -1,0 +1,508 @@
+<meta charset="utf-8">
+<style>
+  @media screen and (min-width: 1024px) {
+    html {
+      zoom: 0.8 !important;
+    }
+  }
+</style>
+
+<title>Knox News Audio Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Gelasio:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Layout: knoxnews.com / Knoxville News Sentinel (Gannett / USA TODAY Network "gnt" theme). 5px #0098FE top rule, 72px white masthead with left logo + headline banner, 28px #303030 nav bar (sticky), 660px article column + 300px "More Stories" rail. */
+:root{
+  color-scheme: light;
+  --brand:#009BFF;          /* knox news logo blue (SVG fill #009BFF on "knox" and the dot) */
+  --brand-ink:#111111;      /* white on #009BFF is only ~2.9:1, so dark ink (~6.5:1) */
+  --ink:#303030;            /* gnt text colour */
+  --muted:#626262;
+  --line:#D6D6D6;
+  --gnt-blue:#0098FE;       /* nav brackets / underline accents */
+  --mkt-blue:#1665CF;
+  --link:#1D5A82;           /* .gnt_ar_b_a */
+  --link-u:#7FBDFF;
+  --page:#FFFFFF;
+  --nav:#303030;
+  --wave-off:#C9CBD3;
+  --fp-bg:rgba(0,0,0,.82);
+  --fp-line:rgba(255,255,255,.28);
+  --fp-text:#FFFFFF;
+  --fp-muted:#B8B8BF;
+  --fp-label:#8FD3F0;
+  --warn-bg:#000000;
+  --warn-fg:#FFD400;
+  --sans:'Unify Sans',Figtree,'Helvetica Neue','Arial Nova',Helvetica,Arial,sans-serif;
+  --serif:'Georgia Pro',Georgia,Gelasio,'Droid Serif',serif;
+  --font:var(--sans);
+  --stack-h:40px;
+  --fp-bottom:16px;
+  --gut:max(16px,env(safe-area-inset-left,0px));
+  --gut-r:max(16px,env(safe-area-inset-right,0px));
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--page)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:100;background:var(--warn-bg)}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+ul{margin:0;padding:0;list-style:none}
+h1,h2,h3,h4,p,figure{margin:0}
+button,input{font:inherit;color:inherit;background:none;border:0;padding:0}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gnt-blue);outline-offset:2px}
+
+/* ---------- Disclaimer (sticky) ---------- */
+.top-stack{position:sticky;top:env(safe-area-inset-top,0px);z-index:60}
+.disclaimer{background:var(--warn-bg);color:var(--warn-fg);font-size:13px;line-height:1.4;font-weight:700;text-align:center;padding-block:8px;padding-left:var(--gut);padding-right:var(--gut-r);letter-spacing:.01em}
+
+/* ---------- Masthead ---------- */
+.gnt_n{position:relative;background:#fff}
+.gnt_n_top{position:relative;height:72px;display:flex;align-items:center;border-top:5px solid var(--gnt-blue);padding:0 max(var(--gut-r),calc(50% - 683px)) 0 max(var(--gut),calc(50% - 683px))}
+.gnt_n_lg{display:block;flex:0 0 auto;margin-left:30px;outline-offset:-2px}
+.gnt_n_lg svg{display:block;height:32px;width:auto;max-width:calc(100vw - 32px)}
+.gnt_n_bn_hl{flex:1 1 auto;min-width:0;margin:1px 0 0 58px;color:var(--ink);font:16px/18px var(--sans);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.gnt_n_bn_hl:hover{text-decoration:underline}
+.gnt_n_mn{position:relative;display:flex;align-items:center;justify-content:center;height:28px;padding:0 max(var(--gut-r),calc(50% - 599px)) 0 max(var(--gut),calc(50% - 599px));background:var(--nav);color:#fff}
+.gnt_n_mn_ls{display:flex;align-items:center;min-width:0;overflow:hidden;white-space:nowrap;flex:0 1 auto}
+.gnt_n_mn_l{position:relative;padding:0 10px;color:#fff;font:700 13px/28px var(--sans);white-space:nowrap}
+.gnt_n_mn_l:hover{text-decoration:underline;text-decoration-color:var(--gnt-blue);text-decoration-thickness:2px;text-underline-offset:3px}
+.gnt_n_mn_l__fi{margin-left:19px}
+.gnt_n_mn_l__se::before{content:'[';position:absolute;left:0;color:var(--gnt-blue);font-weight:400}
+.gnt_n_mn_l__se::after{content:']';position:absolute;right:0;color:var(--gnt-blue);font-weight:400}
+.gnt_n_us{display:flex;align-items:center;flex:0 0 auto;margin-left:8px}
+.gnt_n_dd_bt{display:inline-flex;align-items:center;height:28px;padding:5px;color:#fff}
+.gnt_n_dd_bt svg{width:30px;height:18px;padding:4px 9px;border:2px solid #fff;border-radius:9px;fill:#fff;box-sizing:border-box}
+.gnt_n_se_a{display:flex;width:24px;height:24px;margin:0 16px 0 10px;padding:2px;fill:#fff}
+.gnt_n_wt{display:flex;align-items:center;gap:6px;margin:0 20px 0 3px;color:#fff;font:700 14px/16px var(--sans);text-decoration:underline;text-decoration-color:var(--gnt-blue);text-decoration-thickness:2px;text-underline-offset:2px}
+.gnt_n_wt svg{width:24px;height:18px}
+.gnt_n_us_a{display:flex;align-items:center;gap:6px;padding:0 6px;color:#fff;font:700 14px/28px var(--sans);text-decoration:underline;text-decoration-color:var(--gnt-blue);text-decoration-thickness:2px;text-underline-offset:2px;white-space:nowrap}
+.gnt_n_us_a svg{width:10px;height:6px;fill:#fff}
+.gnt_n_dd{position:absolute;top:28px;right:max(var(--gut-r),calc(50% - 599px));z-index:55;width:min(260px,calc(100vw - 32px));background:#fff;color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.22);padding:8px 0}
+.gnt_n_dd a{display:block;padding:9px 18px;font:700 14px/18px var(--sans)}
+.gnt_n_dd a:hover{background:#F4F4F4;color:#000}
+@media (max-width:999px){
+  .gnt_n_bn_hl{display:none}
+  .gnt_n_top{justify-content:center}
+  .gnt_n_lg{margin-left:0}
+  .gnt_n_mn_l__fi{margin-left:10px}
+  .gnt_n_wt,.gnt_n_se_a{display:none}
+}
+@media (max-width:640px){
+  .gnt_n_top{height:60px}
+  .gnt_n_lg svg{height:28px}
+  .gnt_n_mn_l:nth-child(n+4){display:none}
+  .gnt_n_mn_l{padding:0 8px;font-size:13px}
+}
+
+/* ---------- Article ---------- */
+.gnt_cw{max-width:1052px;margin:0 auto;padding:44px var(--gut-r) 0 var(--gut);display:flex;align-items:flex-start;gap:60px}
+@media (max-width:1019px){.gnt_cw{flex-direction:column;align-items:stretch;gap:40px;max-width:692px;padding-top:28px}}
+.gnt_pr{flex:0 1 660px;min-width:0;max-width:660px;width:100%}
+.gnt_ar_lbl{font:700 14px/13px var(--sans);color:var(--muted);text-transform:uppercase;padding:1px 0 3px}
+.gnt_ar_hl{margin:12px 0;color:var(--ink);font:600 36px/40px var(--sans);letter-spacing:-.01em}
+@media (max-width:640px){.gnt_ar_hl{font-size:28px;line-height:32px}}
+.gnt_ar_by{position:relative;display:flex;flex-direction:column;justify-content:center;margin:0 0 3px;color:var(--ink);font:700 16px/20px var(--sans)}
+.gnt_ar_by_a{align-self:flex-start;color:var(--ink);font:700 16px/20px var(--sans);text-decoration:underline;text-decoration-color:var(--gnt-blue);text-decoration-thickness:2px;text-underline-offset:2px}
+.gnt_ar_by_a:hover{color:#000}
+.gnt_ar_pb{margin:4px 0 0;color:var(--ink);font:16px/20px var(--serif)}
+.gnt_ar_dt{margin:4px 0;color:var(--muted);font:12px/14px var(--sans)}
+.gnt_ar_dt span+span{margin-left:8px;padding-left:8px;border-left:1px solid var(--line)}
+.gnt_ss{display:flex;margin:4px 0 0 -8px}
+.gnt_ss_a{display:inline-flex;width:32px;height:32px;padding:4px;margin:1px 5px 1px 3px;cursor:pointer}
+.gnt_ss_a svg{display:block;width:24px;height:24px}
+
+/* body */
+.gnt_ar_b{color:var(--ink);font:18px/27px var(--serif)}
+.gnt_ar_b_p{overflow-wrap:break-word;margin:20px 0}
+.gnt_ar_b_p:first-child{margin-top:0}
+.gnt_ar_b_h2{overflow-wrap:break-word;margin:28px 0 20px;font:600 24px/28px var(--sans);color:var(--ink)}
+.gnt_ar_b_a{color:var(--link);text-decoration:underline;text-decoration-color:var(--link-u);text-decoration-thickness:1px;text-underline-offset:4px}
+.gnt_ar_b_a:hover{color:var(--mkt-blue)}
+.gnt_ar_b_ai{font-style:italic}
+.gnt_ar_b_ul{overflow-wrap:break-word;margin:20px 0;padding:0 0 0 30px}
+.gnt_ar_b_ul_li{position:relative;margin:0 0 8px}
+.gnt_ar_b_ul_li::before{content:'';position:absolute;width:6px;height:6px;left:-12px;top:11px;background:#000}
+.gnt_em_img{margin:30px 0;display:flex;flex-flow:row wrap}
+.gnt_em_img::after{content:'';display:block;width:105px;height:1px;margin:11px 0 0;background:var(--gnt-blue)}
+.gnt_em_img_i{width:100%;height:auto;aspect-ratio:825/691;object-fit:cover;background:#000}
+.gnt_em_img_ccw{width:100%;margin:6px 0 0;color:var(--ink);font:12px/15px var(--sans)}
+.gnt_em_img_ccw_crd{font-style:italic}
+
+/* More Stories rail */
+.gnt_rr{flex:0 0 300px;width:300px;padding-top:4px}
+@media (max-width:1019px){.gnt_rr{width:100%;flex-basis:auto;max-width:660px}}
+.gnt_m_h{display:flex;align-items:center;gap:6px;margin:0 0 14px;color:var(--ink);font:800 22px/26px var(--sans)}
+.gnt_m_h::after{content:"";flex:1 1 auto;height:3px;background:#555;margin-top:2px}
+.gnt_m_l{display:flex;flex-direction:column}
+.gnt_m_i{display:block;padding:0 0 13px;margin:0 0 13px;border-bottom:1px solid var(--line)}
+.gnt_m_i:last-child{border-bottom:0}
+.gnt_m_t{display:block;color:var(--ink);font:800 14px/17px var(--sans)}
+.gnt_m_i:hover .gnt_m_t{text-decoration:underline;text-decoration-color:var(--gnt-blue);text-decoration-thickness:2px}
+.gnt_m_i__th{display:flex;gap:10px;align-items:flex-start}
+.gnt_m_th{flex:0 0 75px;width:75px;height:75px;object-fit:cover}
+.gnt_m_tx{flex:1 1 auto;min-width:0}
+.gnt_m_c{display:block;margin-top:6px;color:var(--muted);font:500 12px/14px var(--sans);text-transform:uppercase;letter-spacing:.02em}
+
+.gnt_mf{margin:44px 0 0}
+.gnt_mf .gnt_m_t{font-size:16px;line-height:20px}
+@media (min-width:700px){.gnt_mf_l{display:grid;grid-template-columns:1fr 1fr;column-gap:30px}.gnt_mf_l .gnt_m_i:nth-last-child(2):nth-child(odd){border-bottom:1px solid var(--line)}.gnt_mf_l .gnt_m_i:last-child{border-bottom:0}}
+
+/* ---------- Instaread inline player ---------- */
+.ir-player{width:100%;margin:32px 0;background:#fff;border:1px solid #E3E5EA;border-radius:8px;padding:12px 16px;display:flex;align-items:center;gap:16px;font-family:var(--font)}
+@media (min-width:768px){.ir-player{margin:40px 0}}
+.ir-main{flex:1 1 auto;min-width:0}
+.ir-title{font-size:14px;line-height:18px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.ir-row{display:flex;align-items:center;gap:12px}
+.ir-play{flex:0 0 44px;width:44px;height:44px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:inline-flex;align-items:center;justify-content:center;transition:transform .15s,filter .15s}
+.ir-play:hover{filter:brightness(1.08)}
+.ir-play:active{transform:scale(.95)}
+.ir-play svg{width:16px;height:16px}
+.ir-wave{position:relative;flex:1 1 auto;min-width:0;height:40px;cursor:pointer;touch-action:none}
+.ir-bar{position:absolute;top:50%;width:2px;border-radius:2px;background:var(--wave-off);translate:0 -50%;transition:background-color .12s}
+.ir-bar.on{background:var(--brand)}
+.ir-bar.live{animation:irPulse .6s ease-in-out infinite alternate}
+@keyframes irPulse{from{scale:1 1}to{scale:1 .55}}
+.ir-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;padding-left:56px}
+.ir-time{font-size:11px;line-height:14px;color:#6B6F7B;font-variant-numeric:tabular-nums}
+.ir-mark{display:inline-flex;align-items:center;gap:4px;font-size:10px;line-height:12px;color:#6B6F7B;font-weight:500}
+.ir-mark img{width:auto;height:11px}
+.ir-ad{flex:0 0 auto;width:clamp(96px,30%,210px);display:flex;flex-direction:column;gap:4px}
+.ir-ad span{font-size:11px;line-height:14px;color:#8A8E99}
+.ir-ad img{width:100%;height:auto;border-radius:4px}
+@media (max-width:479px){
+  .ir-player{padding:12px;gap:12px}
+  .ir-row{gap:8px}
+  .ir-foot{padding-left:52px}
+}
+
+/* ---------- Floating player ---------- */
+.fp{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);position:fixed;left:50%;bottom:var(--fp-bottom);z-index:80;width:min(620px,calc(100% - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));translate:-50% calc(100% + var(--fp-bottom) + 24px);transition:translate .35s cubic-bezier(.2,.8,.2,1),bottom .2s;background:var(--fp-bg);color:var(--fp-text);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.28);padding:10px 14px;display:flex;align-items:center;gap:12px;font-family:var(--font)}
+.fp.show{translate:-50% 0}
+@media (prefers-reduced-motion:reduce){.fp{transition:none}}
+.fp-play{flex:0 0 40px;width:40px;height:40px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:inline-flex;align-items:center;justify-content:center}
+.fp-play svg{width:15px;height:15px}
+.fp-mid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
+.fp-top{display:flex;align-items:baseline;gap:10px;min-width:0}
+.fp-label{flex:0 0 auto;font-size:11px;line-height:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fp-label)}
+.fp-mq{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;font-size:14px;line-height:18px;font-weight:700}
+.fp-mq span{display:inline-block;will-change:transform}
+.fp-mq.scroll span{animation:fpMq var(--mq-d,10s) linear infinite alternate}
+@keyframes fpMq{0%,12%{transform:translateX(0)}88%,100%{transform:translateX(var(--mq-shift,0px))}}
+@media (prefers-reduced-motion:reduce){.fp-mq.scroll span{animation:none}.fp-mq{text-overflow:ellipsis}}
+.fp-bot{display:flex;align-items:center;gap:10px}
+.fp-track{position:relative;flex:1 1 auto;height:16px;cursor:pointer;touch-action:none}
+.fp-track::before{content:"";position:absolute;left:0;right:0;top:6px;height:4px;border-radius:2px;background:var(--fp-line)}
+.fp-fill{position:absolute;left:0;top:6px;height:4px;border-radius:2px;background:var(--brand);width:0}
+.fp-knob{position:absolute;top:2px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--brand);left:0}
+.fp-time{flex:0 0 auto;font-size:12px;line-height:16px;color:var(--fp-muted);font-variant-numeric:tabular-nums}
+.fp-skip{flex:0 0 36px;width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);color:var(--fp-text);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.fp-skip:hover{border-color:var(--fp-text)}
+.fp-close{flex:0 0 28px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;color:var(--fp-muted)}
+.fp-close:hover{color:var(--fp-text)}
+.fp-close svg{width:16px;height:16px}
+@media (max-width:479px){
+  .fp{padding:8px 10px;gap:8px}
+  .fp-play{flex-basis:36px;width:36px;height:36px}
+  .fp-skip{flex-basis:32px;width:32px;height:32px;font-size:11px}
+  .fp-label{display:none}
+  .fp-time{font-size:11px}
+}
+
+/* ---------- Demo badge ---------- */
+.demo-badge{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:90;background:var(--warn-bg);color:var(--warn-fg);border:1px solid var(--warn-fg);border-radius:6px;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.04em;padding:7px 10px;pointer-events:none}
+
+/* ---------- Footer ---------- */
+.site-footer{background:var(--brand);color:var(--brand-ink);margin-top:56px}
+.site-footer .wrap{max-width:1020px;margin:0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:40px var(--gut-r) 112px var(--gut)}
+@media (min-width:1052px){.site-footer .wrap{padding:48px 0 112px}}
+.foot-brand{display:flex;flex-wrap:wrap;align-items:center;gap:14px;color:var(--brand-ink);font:700 20px/24px var(--sans)}
+.foot-brand svg{height:32px;width:auto;max-width:100%;display:block}
+.foot-copy{font-size:14px;line-height:20px;color:var(--brand-ink);font-weight:600}
+</style>
+
+<div class="top-stack" id="topStack">
+  <div class="disclaimer" role="note">⚠ DISCLAIMER: This webpage is a clone for DEMO purposes only. There is no audio — only the audio player interface is shown.</div>
+<header class="gnt_n" id="masthead">
+  <div class="gnt_n_top">
+    <a class="gnt_n_lg" href="https://www.knoxnews.com/" aria-label="Knoxville News Sentinel"><svg viewBox="0 0 254.67 35.67" width="228" height="32" fill="#009BFF" role="img" aria-label="Knox News"><path d="M15.56 34.77L8.18 22.83v11.94H0V.46h8.18v20.02l7.62-9.64h9.73L16.5 21.37l8.88 13.4h-9.82zm21.52-13.21v13.21H28.9V10.85h7.47L36.8 14a8.77 8.77 0 017.2-3.76c2.6 0 4.68.85 6.25 2.54 1.57 1.69 2.35 4.12 2.35 7.29v14.71h-8.18V21c0-1.41-.31-2.45-.94-3.13a3.43 3.43 0 00-2.63-1.01 3.6 3.6 0 00-2.73 1.08c-.69.72-1.04 1.93-1.04 3.62zm32.44 13.82c-2.57 0-4.83-.54-6.79-1.62s-3.49-2.56-4.61-4.44-1.67-4.06-1.67-6.53.55-4.65 1.67-6.53a11.81 11.81 0 014.61-4.42 14.05 14.05 0 016.79-1.6c2.57 0 4.83.53 6.79 1.6a11.88 11.88 0 016.28 10.95c0 2.47-.56 4.65-1.67 6.53-1.11 1.88-2.65 3.36-4.61 4.44s-4.22 1.62-6.79 1.62zm0-6.48c1.44 0 2.59-.56 3.45-1.67.86-1.11 1.29-2.59 1.29-4.44s-.43-3.32-1.29-4.42a4.16 4.16 0 00-3.45-1.65c-1.44 0-2.59.55-3.45 1.65-.86 1.1-1.29 2.57-1.29 4.42s.43 3.33 1.29 4.44c.85 1.11 2 1.67 3.45 1.67zm32.24 5.87l-4.32-6.63-4.37 6.63h-9.4l8.88-12.36-8.18-11.56h9.4l3.67 5.69 3.71-5.69h9.4l-8.23 11.47 8.84 12.46h-9.4z"/><path fill="#404040" d="M133.91 21.56v13.21h-8.18V10.85h7.47l.42 3.15a8.83 8.83 0 013.05-2.73 8.42 8.42 0 014.14-1.03c2.6 0 4.68.85 6.25 2.54 1.57 1.69 2.35 4.12 2.35 7.29v14.71h-8.18V21c0-1.41-.31-2.45-.94-3.13a3.43 3.43 0 00-2.63-1.01 3.6 3.6 0 00-2.73 1.08c-.68.72-1.02 1.93-1.02 3.62zm43.34 10.77a18.95 18.95 0 01-10.39 3.05c-2.85 0-5.29-.53-7.31-1.57a11.15 11.15 0 01-4.65-4.39 12.79 12.79 0 01-1.62-6.49c0-2.48.53-4.67 1.6-6.58a11.56 11.56 0 014.42-4.49 12.97 12.97 0 016.58-1.62c2.44 0 4.6.53 6.46 1.57a11.33 11.33 0 014.37 4.37 13.13 13.13 0 011.5 7.64l-.16 1.18h-16.69c.75 2.76 2.81 4.14 6.16 4.14 1.5 0 2.84-.23 4-.7 1.16-.47 2.13-.94 2.91-1.41l2.82 5.3zm-11.19-16.17c-2.66 0-4.26 1.41-4.79 4.23h9.12c-.22-1.54-.74-2.62-1.57-3.27a4.45 4.45 0 00-2.76-.96zm36.57 18.61l-3.85-14.52-3.81 14.52h-8.46l-6.21-23.92h8.37l2.49 15.42 4.04-15.42h7.19l4.18 15.46 2.54-15.46h8.18l-6.2 23.92h-8.46zm27.12.61c-2.07 0-4-.33-5.8-.99-1.8-.66-3.42-1.6-4.86-2.82l3.48-4.61c1.1.88 2.28 1.59 3.55 2.14s2.51.82 3.74.82c.81 0 1.46-.14 1.95-.42.49-.28.73-.7.73-1.27 0-.59-.27-1.07-.82-1.43-.55-.36-1.53-.71-2.94-1.06l-2.26-.56c-4.48-1.19-6.72-3.59-6.72-7.19 0-1.6.44-2.98 1.32-4.14a8.4 8.4 0 013.62-2.68c1.53-.63 3.32-.94 5.36-.94a16.43 16.43 0 0110.52 3.67l-3.57 4.7a15.34 15.34 0 00-3.48-2.11 8.68 8.68 0 00-3.43-.8c-1.72 0-2.58.56-2.58 1.69 0 .5.26.91.78 1.22.52.31 1.25.6 2.19.85l3.05.85c2.29.63 3.98 1.57 5.08 2.82a6.54 6.54 0 011.65 4.47c0 1.57-.44 2.94-1.32 4.11a8.48 8.48 0 01-3.69 2.73c-1.61.63-3.45.95-5.55.95z"/><circle cx="249" cy="29.9" r="5.5"/></svg></a>
+    <a class="gnt_n_bn_hl" href="https://www.knoxnews.com/news/education/">This Knox County school has the most voucher students in Tennessee | Exclusive</a>
+  </div>
+  <nav class="gnt_n_mn" aria-label="Global navigation">
+    <div class="gnt_n_mn_ls">
+      <a class="gnt_n_mn_l gnt_n_mn_l__fi gnt_n_mn_l__se" href="https://www.knoxnews.com/news/">News</a>
+      <a class="gnt_n_mn_l" href="https://www.knoxnews.com/sports/">Sports</a>
+      <a class="gnt_n_mn_l" href="https://www.knoxnews.com/business/">Business</a>
+      <a class="gnt_n_mn_l" href="https://www.knoxnews.com/go-knoxville/">Go Knoxville</a>
+      <a class="gnt_n_mn_l" href="https://www.knoxnews.com/real-estate">Real Estate</a>
+      <a class="gnt_n_mn_l" href="https://advertising.usatoday.com/advertise-with-us/">Advertise</a>
+      <a class="gnt_n_mn_l" href="https://www.knoxnews.com/obituaries">Obituaries</a>
+      <a class="gnt_n_mn_l" href="https://user.knoxnews.com/user/enewspaper">eNewspaper</a>
+      <a class="gnt_n_mn_l" href="https://www.knoxnews.com/public-notices">Legals</a>
+    </div>
+    <div class="gnt_n_us">
+      <button class="gnt_n_dd_bt" id="hamBtn" aria-label="Global Navigation" aria-controls="hamMenu" aria-expanded="false"><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M5 3.35L8.64 0 10 1.4 5 6 0 1.4 1.36 0z"/></svg></button>
+      <a class="gnt_n_se_a" href="https://www.knoxnews.com/search/" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.75 14.33l4.96 4.96-1.42 1.42-4.96-4.96a6.5 6.5 0 1 1 1.41-1.41zM10.5 15a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9z"/></svg></a>
+      <a class="gnt_n_wt" href="https://www.knoxnews.com/weather/" aria-label="Weather in Knoxville: 28 degrees, cloudy">28°F<svg viewBox="0 0 26 20" aria-hidden="true"><path d="M7 14.5h11.2a3.6 3.6 0 0 0 .3-7.2 5.2 5.2 0 0 0-10 1.3A3 3 0 0 0 7 14.5z" fill="none" stroke="#fff" stroke-width="1.5"/></svg></a>
+      <a class="gnt_n_us_a" href="https://login.knoxnews.com/PKNS-GUP/authenticate/">Sign In<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M5 3.35L8.64 0 10 1.4 5 6 0 1.4 1.36 0z"/></svg></a>
+    </div>
+    <div class="gnt_n_dd" id="hamMenu" hidden>
+      <a href="https://www.knoxnews.com/news/">News</a>
+      <a href="https://www.knoxnews.com/sports/">Sports</a>
+      <a href="https://www.knoxnews.com/business/">Business</a>
+      <a href="https://www.knoxnews.com/go-knoxville/">Go Knoxville</a>
+      <a href="https://www.knoxnews.com/real-estate">Real Estate</a>
+      <a href="https://www.knoxnews.com/obituaries">Obituaries</a>
+      <a href="https://user.knoxnews.com/user/enewspaper">eNewspaper</a>
+      <a href="https://www.knoxnews.com/public-notices">Legals</a>
+      <a href="https://www.knoxnews.com/weather/">Weather</a>
+    </div>
+  </nav>
+</header>
+</div>
+
+<main class="gnt_cw" id="main">
+  <article class="gnt_pr">
+    <div class="gnt_ar_lbl">Local</div>
+    <h1 class="gnt_ar_hl" id="articleTitle">TN Lottery Mega Millions, Cash 3 Morning winning numbers for Dec. 29, 2026</h1>
+    <div class="gnt_ar_by">Nicole Young</div>
+    <div class="gnt_ar_dt"><span>Updated Dec. 30, 2026, 7:30 a.m. ET</span></div>
+    <div class="gnt_ss"><a class="gnt_ss_a" href="https://www.facebook.com/dialog/share?display=popup&amp;app_id=184437924942629&amp;href=https%3A%2F%2Fwww.knoxnews.com%2Fstory%2Fnews%2Flocal%2F2026%2F12%2F29%2Ftennessee-lottery-results-tuesday-december-29-2026%2F93420369007%2F" target="_blank" rel="noopener noreferrer" aria-label="Share to Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4460A0" d="M10.5932 20.9998C6.291 20.3204 3 16.5743 3 12.055 3 7.054 7.0294 3 12 3s9 4.054 9 9.0549c0 4.5198-3.2914 8.266-7.5943 8.9451v-6.3188h2.097l.3991-2.6175h-2.496v-1.6985c0-.716.3486-1.414 1.4666-1.414h1.1349V6.7227s-1.03-.1769-2.0146-.1769c-2.0558 0-3.3995 1.2536-3.3995 3.523v1.9948H8.3081v2.6175h2.2851v6.3186z"/></svg></a><a class="gnt_ss_a" href="https://x.com/intent/post?url=https%3A%2F%2Fwww.knoxnews.com%2Fstory%2Fnews%2Flocal%2F2026%2F12%2F29%2Ftennessee-lottery-results-tuesday-december-29-2026%2F93420369007%2F&amp;text=TN%20Lottery%20Mega%20Millions%2C%20Cash%203%20Morning%20winning%20numbers%20for%20Dec.%2029%2C%202026&amp;via=knoxnews" target="_blank" rel="noopener noreferrer" aria-label="Share to X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#101418" d="M17.8 2.9h3.1l-6.7 7.6L22 21h-6.1L11 14.7 5.5 21h-3l7.1-8.2-7.5-9.9h6.3l4.4 5.8 5-5.8zm-1.1 16.2h1.7L7.5 4.7H5.6l11.1 14.4z"/></svg></a><a class="gnt_ss_a" href="mailto:?subject=TN%20Lottery%20Mega%20Millions%2C%20Cash%203%20Morning%20winning%20numbers%20for%20Dec.%2029%2C%202026%20-%20from%20Knoxville%20News%20Sentinel&amp;body=https%3A%2F%2Fwww.knoxnews.com%2Fstory%2Fnews%2Flocal%2F2026%2F12%2F29%2Ftennessee-lottery-results-tuesday-december-29-2026%2F93420369007%2F" aria-label="Share by email"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#626262" d="M3 5.88c0-.49.4-.88.9-.88h16.2c.5 0 .9.4.9.88v12.24c0 .49-.4.88-.9.88H3.9a.9.9 0 0 1-.9-.88V5.88zm9 5.21L3 6.74v1.74l9 4.35 9-4.35V6.74l-9 4.35z"/></svg></a><button type="button" class="gnt_ss_a" aria-label="Share natively"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M14 5l6 7-6 7V5zm0 4v6c-1.937-.271-3.937.062-6 1s-3.73 2.271-5 4c.909-3.576 2.242-6.242 4-8s4.091-2.758 7-3z"/></svg></button></div>
+
+<!-- Instaread inline player: directly above the first body paragraph -->
+    <div class="ir-player" id="irInline" aria-label="Audio player">
+      <div class="ir-main">
+        <div class="ir-title">Listen to audio version of this article</div>
+        <div class="ir-row">
+          <button class="ir-play" id="irPlay" aria-label="Play audio" data-play><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2.2v11.6c0 .6.7 1 1.2.7l9-5.8c.5-.3.5-1 0-1.3l-9-5.9C4.7 1.2 4 1.6 4 2.2z"/></svg></button>
+          <div class="ir-wave" id="irWave" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+        </div>
+        <div class="ir-foot">
+          <span class="ir-time" id="irTime">0:00 / 0:00</span>
+          <span class="ir-mark"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAoCAYAAADt5povAAAD60lEQVR42tWXW2hcRRjHfzNzdrPaZncbmwtWNg3eWlEIQYu5mZaij1q0eGlLEpIQirX0wSdvUKggghfMgyJaW/C5aKQP4rPRtdFIbPtSkyJJrE2bi9KSPXsuMz7k0uzu2XWz2Qb8YOAwc+b7z/ef//fNjDDGGDbQ5EaArI7IWj3w1deDnP32O4QQGAMi6+e1muukeerJvRx66cXgCC/9Psb3Q0lAYEmJlBK1rqaQWSRmRCiFpGbrVo4eOUykooL1bq8xhviWOAaDQAQAWpKr01c5cLATgVwiYBlUrPk7ZS/Q3XWAt15/LThC39fU1FTz7jtvEwmHMSWArP7W2qeutqYApQjSqTTJ5DAhS61bnZ7r0tTUSH0ikQdQCf6+8Q+ffn4KYwRLtJdstr1Ab/ch9uzuCAY0gBCSSCRS0JHWenGBcrUCc6kVaMKhUP7EF2ax5TPf17iuQ7QySrQyiuc4aN8PSG9zy1+Wj8wIBWiRD8wnHoty7OjLPNHWghCCoR+TfDTwMTNz8yiVu+eL/kR+wGUygvJJSsmJ42+yd8+t/Xhu39PUVlfzyrFX8bRBiNzZIiuXi6LU8zx2PHg/uzvac8baWpt55OGdeK4bAJYbgCyGUmMMscpKlAyu9bFoNLAqBVEqi6FUKcX45T+YmZ/PGbtx8yaXxsZRlhW4mJIoVUpxZXqa994fYCFlr/Sn0w4ffDjAxOSVQNGsS6UV4TCD35zl8vgY7a0tIAVDPyQZ/e0CoYoIGF0+la4kvDH8PDJKcnhkJfJwOBwIlo9Sq9jEl1LS0ryLTXfewbIPIcC204yMjOJ63mJHOSjVxhC2FCeOv8E9d2/LGLt2fYZnnn2etOsiswBLVulyufI8PzBHC80rSaWFTADCyEDIkhP/v+5kRoChjIlfGE4sRSI2htKCdN8OSsX/i1IEwoiyUpodQgZgbV0teo2X+0KUagw1dbX5AVtbmqmKx/B9vW5KtdZEN2+mo601P+D2RIK+ni4cx8b3c6tK4BUioM/XmrRt09V5kAfuu7fwadHX240QgpOnvmR2bg6QaKNRGHzPz1mI9j0cJ00qlUJIgcAQj8c40t/D4f7eIBEFv1gmpqb46dww16avA4apP//i/MWLRCIVGbfPtO3w0I6dJBLb8NHUVlez67FHaaivz6fa4p5Iv4z8ygudPShpLZ5CS7Nc1+P0yU9ob3m8qD23ihWH4ziElIVlhdBaYwwoJREGPNe5PU9ugyFl21TFYtxVtQXbttF6bWlUdIS+72NJyf79++jv60YpxWdfnObMmcGVM7G4YlDkHk5MTjIzO0tTY2NG/+j5C0QrN9GwvaG8gOWyfwGKXLfRWmS4qAAAAABJRU5ErkJggg==" alt="">Instaread</span>
+        </div>
+      </div>
+      <div class="ir-ad">
+        <span>Sponsored by</span>
+        <img src="data:image/jpeg;base64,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" width="420" height="128" alt="Netflix advertisement">
+      </div>
+    </div>
+
+    <div class="gnt_ar_b" id="articleBody">
+<p class="gnt_ar_b_p">The <a class="gnt_ar_b_a" target="_blank" rel="noopener" href="https://tnlottery.com/">Tennessee Lottery</a> offers several draw games for those aiming to win big.</p>
+<p class="gnt_ar_b_p">Here&#39;s a look at Dec. 29, 2026, results for each game:</p>
+<h2 class="gnt_ar_b_h2">Winning Mega Millions numbers from Dec. 29 drawing</h2>
+<p class="gnt_ar_b_p">02-08-28-52-55, Mega Ball: 05</p>
+<p class="gnt_ar_b_p"><a class="gnt_ar_b_a" target="_blank" rel="noopener" href="https://tnlottery.com/winning-numbers/mega-millions/">Check Mega Millions payouts and previous drawings here.</a></p>
+<h2 class="gnt_ar_b_h2">Winning Cash 3 numbers from Dec. 29 drawing</h2>
+<p class="gnt_ar_b_p">Morning: 1-5-0, Wild: 4</p>
+<p class="gnt_ar_b_p">Midday: 1-4-2, Wild: 4</p>
+<p class="gnt_ar_b_p">Evening: 7-2-6, Wild: 4</p>
+<p class="gnt_ar_b_p"><a class="gnt_ar_b_a" target="_blank" rel="noopener" href="https://tnlottery.com/winning-numbers/cash3/">Check Cash 3 payouts and previous drawings here.</a></p>
+<h2 class="gnt_ar_b_h2">Winning Cash 4 numbers from Dec. 29 drawing</h2>
+<p class="gnt_ar_b_p">Morning: 2-7-8-2, Wild: 2</p>
+<p class="gnt_ar_b_p">Midday: 7-4-9-2, Wild: 8</p>
+<p class="gnt_ar_b_p">Evening: 4-5-2-1, Wild: 0</p>
+<p class="gnt_ar_b_p"><a class="gnt_ar_b_a" target="_blank" rel="noopener" href="https://tnlottery.com/winning-numbers/cash4/">Check Cash 4 payouts and previous drawings here.</a></p>
+<h2 class="gnt_ar_b_h2">Winning Daily Tennessee Jackpot numbers from Dec. 29 drawing</h2>
+<p class="gnt_ar_b_p">11-12-24-31-35</p>
+<p class="gnt_ar_b_p"><a class="gnt_ar_b_a" target="_blank" rel="noopener" href="https://tnlottery.com/winning-numbers/daily-tennessee-jackpot/">Check Daily Tennessee Jackpot payouts and previous drawings here.</a></p>
+<h2 class="gnt_ar_b_h2">Winning Millionaire for Life numbers from Dec. 29 drawing</h2>
+<p class="gnt_ar_b_p">10-25-35-38-46, Bonus: 01</p>
+<p class="gnt_ar_b_p"><a class="gnt_ar_b_a" target="_blank" rel="noopener" href="https://tnlottery.com/winning-numbers/millionaire-for-life/">Check Millionaire for Life payouts and previous drawings here.</a></p>
+<p class="gnt_ar_b_p"><strong>Feeling lucky?</strong> <a class="gnt_ar_b_a" target="_blank" rel="noopener" href="https://www.usatoday.com/lottery/">Explore the latest lottery news &amp; results</a></p>
+<h2 class="gnt_ar_b_h2">Are you a winner? Here’s how to claim your lottery prize</h2>
+<p class="gnt_ar_b_p">Any Tennessee Lottery retailer can pay out a winning ticket worth up to $599.</p>
+<p class="gnt_ar_b_p">Bigger wins, over $599, are claimed either by mail or at a Tennessee Lottery office. A mailed claim needs the winning ticket, a winner claim form, a copy of government-issued ID and proof of your Social Security number, sent to P.O. Box 290636, Nashville, TN 37229. No claim form is needed below $600, and the lottery asks mail-in winners to add their contact details in case it has to reach them.</p>
+<p class="gnt_ar_b_p">For an in-person claim, sign the back of the ticket, complete the claim form, and bring both along with your ID and Social Security proof to one of the offices below:</p>
+<p class="gnt_ar_b_p"><strong>Nashville Headquarters &amp; Claim Center:</strong> 26 Century Blvd., Nashville, TN 37214, 615-254-4946 in the (615) and (629) area, 901-466-4946 in the (901) area, 865-512-4946 in the (865) area, 423-939-7529 in the (423) area or 1-877-786-7529 (all other areas in Tennessee). Outside Tennessee, dial 615-254-4946. Hours: 9 a.m. to 4 p.m. Monday through Friday. Pays out prizes of any size.</p>
+<p class="gnt_ar_b_p"><strong>Knoxville District Office:</strong> Cedar Springs Shopping Center, 9298 Kingston Pike, Knoxville, TN 37922, (865) 251-1900. Hours: 9 a.m. to 4 p.m. Monday through Friday. Pays out prizes up to $199,999.</p>
+<p class="gnt_ar_b_p"><strong>Chattanooga District Office:</strong> 2020 Gunbarrel Rd., Suite 106, Chattanooga, TN 37421, (423) 308-3610. Hours: 9 a.m. to 4 p.m. Monday through Friday. Pays out prizes up to $199,999.</p>
+<p class="gnt_ar_b_p"><strong>Memphis District Office:</strong> Chiles Plaza, 7424 U.S. Highway 64, Suite 104, Memphis, TN 38133, (901) 322-8520. Hours: 9 a.m. to 4 p.m. Monday through Friday. Pays out prizes up to $199,999.</p>
+<p class="gnt_ar_b_p">Earlier winning numbers and payout details are listed at <a class="gnt_ar_b_a" target="_blank" rel="noopener" href="https://tnlottery.com/">https://tnlottery.com/</a>.</p>
+<h2 class="gnt_ar_b_h2">When are the Tennessee Lottery drawings held?</h2>
+<ul class="gnt_ar_b_ul">
+<li class="gnt_ar_b_ul_li">Powerball: 9:59 p.m. CT Monday, Wednesday, and Saturday.</li>
+<li class="gnt_ar_b_ul_li">Mega Millions: 10:00 p.m. CT Tuesday and Friday.</li>
+<li class="gnt_ar_b_ul_li">Cash 3, 4: Daily at 9:28 a.m. (Morning) and 12:28 p.m. CT (Midday), except for Sunday. Evening game daily, seven days a week, at 6:28 p.m. CT.</li>
+<li class="gnt_ar_b_ul_li">Daily Tennessee Jackpot: 9:00 p.m. CT daily.</li>
+<li class="gnt_ar_b_ul_li">Tennessee Cash: 10:34 p.m. CT Monday, Wednesday, and Friday.</li>
+<li class="gnt_ar_b_ul_li">Powerball Double Play: 10:30 p.m. CT Monday, Wednesday and Saturday.</li>
+<li class="gnt_ar_b_ul_li">Millionaire for Life: 10:15 p.m. CT daily.</li>
+</ul>
+<p class="gnt_ar_b_p gnt_ar_b_ai">TinBu supplied the data for this automatically built results page, which follows a template a Tennessean editor wrote and checked. Comments can be sent through <a class="gnt_ar_b_a" target="_blank" rel="noopener" href="https://gannett-nxuao.formstack.com/forms/website_appfeedback_automation">this form</a>.</p>
+    </div>
+    <div class="gnt_ss" style="margin-top:24px"><a class="gnt_ss_a" href="https://www.facebook.com/dialog/share?display=popup&amp;app_id=184437924942629&amp;href=https%3A%2F%2Fwww.knoxnews.com%2Fstory%2Fnews%2Flocal%2F2026%2F12%2F29%2Ftennessee-lottery-results-tuesday-december-29-2026%2F93420369007%2F" target="_blank" rel="noopener noreferrer" aria-label="Share to Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4460A0" d="M10.5932 20.9998C6.291 20.3204 3 16.5743 3 12.055 3 7.054 7.0294 3 12 3s9 4.054 9 9.0549c0 4.5198-3.2914 8.266-7.5943 8.9451v-6.3188h2.097l.3991-2.6175h-2.496v-1.6985c0-.716.3486-1.414 1.4666-1.414h1.1349V6.7227s-1.03-.1769-2.0146-.1769c-2.0558 0-3.3995 1.2536-3.3995 3.523v1.9948H8.3081v2.6175h2.2851v6.3186z"/></svg></a><a class="gnt_ss_a" href="https://x.com/intent/post?url=https%3A%2F%2Fwww.knoxnews.com%2Fstory%2Fnews%2Flocal%2F2026%2F12%2F29%2Ftennessee-lottery-results-tuesday-december-29-2026%2F93420369007%2F&amp;text=TN%20Lottery%20Mega%20Millions%2C%20Cash%203%20Morning%20winning%20numbers%20for%20Dec.%2029%2C%202026&amp;via=knoxnews" target="_blank" rel="noopener noreferrer" aria-label="Share to X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#101418" d="M17.8 2.9h3.1l-6.7 7.6L22 21h-6.1L11 14.7 5.5 21h-3l7.1-8.2-7.5-9.9h6.3l4.4 5.8 5-5.8zm-1.1 16.2h1.7L7.5 4.7H5.6l11.1 14.4z"/></svg></a><a class="gnt_ss_a" href="mailto:?subject=TN%20Lottery%20Mega%20Millions%2C%20Cash%203%20Morning%20winning%20numbers%20for%20Dec.%2029%2C%202026%20-%20from%20Knoxville%20News%20Sentinel&amp;body=https%3A%2F%2Fwww.knoxnews.com%2Fstory%2Fnews%2Flocal%2F2026%2F12%2F29%2Ftennessee-lottery-results-tuesday-december-29-2026%2F93420369007%2F" aria-label="Share by email"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#626262" d="M3 5.88c0-.49.4-.88.9-.88h16.2c.5 0 .9.4.9.88v12.24c0 .49-.4.88-.9.88H3.9a.9.9 0 0 1-.9-.88V5.88zm9 5.21L3 6.74v1.74l9 4.35 9-4.35V6.74l-9 4.35z"/></svg></a><button type="button" class="gnt_ss_a" aria-label="Share natively"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M14 5l6 7-6 7V5zm0 4v6c-1.937-.271-3.937.062-6 1s-3.73 2.271-5 4c.909-3.576 2.242-6.242 4-8s4.091-2.758 7-3z"/></svg></button></div>
+  </article>
+
+  <aside class="gnt_rr" aria-label="More Stories">
+    <h2 class="gnt_m_h">More Stories</h2>
+    <div class="gnt_m_l">
+      <a class="gnt_m_i" href="https://www.knoxnews.com/money/"><span class="gnt_m_t">Knoxville needs more housing. Here&#39;s how it plans to build over the next 25 years</span><span class="gnt_m_c">Money</span></a>
+      <a class="gnt_m_i" href="https://www.knoxnews.com/story/news/education/2026/12/30/why-changes-are-coming-to-vol-core-curriculum-at-university-of-tennessee/93024528007/"><span class="gnt_m_t">University of Tennessee will change Volunteer Core curriculum. Here&#39;s why</span><span class="gnt_m_c">News</span></a>
+    </div>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <a class="foot-brand" href="https://www.knoxnews.com/" aria-label="Knox News"><svg viewBox="0 0 254.67 35.67" width="228" height="32" fill="#111111" aria-hidden="true"><path d="M15.56 34.77L8.18 22.83v11.94H0V.46h8.18v20.02l7.62-9.64h9.73L16.5 21.37l8.88 13.4h-9.82zm21.52-13.21v13.21H28.9V10.85h7.47L36.8 14a8.77 8.77 0 017.2-3.76c2.6 0 4.68.85 6.25 2.54 1.57 1.69 2.35 4.12 2.35 7.29v14.71h-8.18V21c0-1.41-.31-2.45-.94-3.13a3.43 3.43 0 00-2.63-1.01 3.6 3.6 0 00-2.73 1.08c-.69.72-1.04 1.93-1.04 3.62zm32.44 13.82c-2.57 0-4.83-.54-6.79-1.62s-3.49-2.56-4.61-4.44-1.67-4.06-1.67-6.53.55-4.65 1.67-6.53a11.81 11.81 0 014.61-4.42 14.05 14.05 0 016.79-1.6c2.57 0 4.83.53 6.79 1.6a11.88 11.88 0 016.28 10.95c0 2.47-.56 4.65-1.67 6.53-1.11 1.88-2.65 3.36-4.61 4.44s-4.22 1.62-6.79 1.62zm0-6.48c1.44 0 2.59-.56 3.45-1.67.86-1.11 1.29-2.59 1.29-4.44s-.43-3.32-1.29-4.42a4.16 4.16 0 00-3.45-1.65c-1.44 0-2.59.55-3.45 1.65-.86 1.1-1.29 2.57-1.29 4.42s.43 3.33 1.29 4.44c.85 1.11 2 1.67 3.45 1.67zm32.24 5.87l-4.32-6.63-4.37 6.63h-9.4l8.88-12.36-8.18-11.56h9.4l3.67 5.69 3.71-5.69h9.4l-8.23 11.47 8.84 12.46h-9.4z"/><path d="M133.91 21.56v13.21h-8.18V10.85h7.47l.42 3.15a8.83 8.83 0 013.05-2.73 8.42 8.42 0 014.14-1.03c2.6 0 4.68.85 6.25 2.54 1.57 1.69 2.35 4.12 2.35 7.29v14.71h-8.18V21c0-1.41-.31-2.45-.94-3.13a3.43 3.43 0 00-2.63-1.01 3.6 3.6 0 00-2.73 1.08c-.68.72-1.02 1.93-1.02 3.62zm43.34 10.77a18.95 18.95 0 01-10.39 3.05c-2.85 0-5.29-.53-7.31-1.57a11.15 11.15 0 01-4.65-4.39 12.79 12.79 0 01-1.62-6.49c0-2.48.53-4.67 1.6-6.58a11.56 11.56 0 014.42-4.49 12.97 12.97 0 016.58-1.62c2.44 0 4.6.53 6.46 1.57a11.33 11.33 0 014.37 4.37 13.13 13.13 0 011.5 7.64l-.16 1.18h-16.69c.75 2.76 2.81 4.14 6.16 4.14 1.5 0 2.84-.23 4-.7 1.16-.47 2.13-.94 2.91-1.41l2.82 5.3zm-11.19-16.17c-2.66 0-4.26 1.41-4.79 4.23h9.12c-.22-1.54-.74-2.62-1.57-3.27a4.45 4.45 0 00-2.76-.96zm36.57 18.61l-3.85-14.52-3.81 14.52h-8.46l-6.21-23.92h8.37l2.49 15.42 4.04-15.42h7.19l4.18 15.46 2.54-15.46h8.18l-6.2 23.92h-8.46zm27.12.61c-2.07 0-4-.33-5.8-.99-1.8-.66-3.42-1.6-4.86-2.82l3.48-4.61c1.1.88 2.28 1.59 3.55 2.14s2.51.82 3.74.82c.81 0 1.46-.14 1.95-.42.49-.28.73-.7.73-1.27 0-.59-.27-1.07-.82-1.43-.55-.36-1.53-.71-2.94-1.06l-2.26-.56c-4.48-1.19-6.72-3.59-6.72-7.19 0-1.6.44-2.98 1.32-4.14a8.4 8.4 0 013.62-2.68c1.53-.63 3.32-.94 5.36-.94a16.43 16.43 0 0110.52 3.67l-3.57 4.7a15.34 15.34 0 00-3.48-2.11 8.68 8.68 0 00-3.43-.8c-1.72 0-2.58.56-2.58 1.69 0 .5.26.91.78 1.22.52.31 1.25.6 2.19.85l3.05.85c2.29.63 3.98 1.57 5.08 2.82a6.54 6.54 0 011.65 4.47c0 1.57-.44 2.94-1.32 4.11a8.48 8.48 0 01-3.69 2.73c-1.61.63-3.45.95-5.55.95z"/><circle cx="249" cy="29.9" r="5.5"/></svg><span>Knoxville News Sentinel</span></a>
+    <p class="foot-copy">© 2026 Instaread Demo Factory — Original layout built for demonstration purposes only.</p>
+  </div>
+</footer>
+
+<!-- Floating player -->
+<div class="fp" id="fp" aria-label="Floating audio player" aria-hidden="true">
+  <button class="fp-play" id="fpPlay" aria-label="Play audio" data-play><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2.2v11.6c0 .6.7 1 1.2.7l9-5.8c.5-.3.5-1 0-1.3l-9-5.9C4.7 1.2 4 1.6 4 2.2z"/></svg></button>
+  <div class="fp-mid">
+    <div class="fp-top">
+      <span class="fp-label">Now playing</span>
+      <div class="fp-mq" id="fpMq"><span id="fpMqText">TN Lottery Mega Millions, Cash 3 Morning winning numbers for Dec. 29, 2026</span></div>
+    </div>
+    <div class="fp-bot">
+      <div class="fp-track" id="fpTrack" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fp-fill" id="fpFill"></div><div class="fp-knob" id="fpKnob"></div></div>
+      <span class="fp-time" id="fpTime">0:00 / 0:00</span>
+    </div>
+  </div>
+  <button class="fp-skip" id="fpBack" aria-label="Back 15 seconds">−15</button>
+  <button class="fp-skip" id="fpFwd" aria-label="Forward 15 seconds">+15</button>
+  <button class="fp-close" id="fpClose" aria-label="Close player"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+</div>
+
+<div class="demo-badge" id="demoBadge">VISUAL DEMO ONLY - NO AUDIO</div>
+
+<script>
+(function(){
+  var PLAY='<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2.2v11.6c0 .6.7 1 1.2.7l9-5.8c.5-.3.5-1 0-1.3l-9-5.9C4.7 1.2 4 1.6 4 2.2z"/></svg>', PAUSE='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="9.4" y="2" width="3.6" height="12" rx="1" fill="currentColor"/></svg>';
+  var root=document.documentElement;
+  var stack=document.getElementById('topStack');
+
+  /* ---- sticky stack height ---- */
+  function setStack(){ root.style.setProperty('--stack-h', stack.offsetHeight+'px'); }
+  setStack();
+  if (window.ResizeObserver) new ResizeObserver(setStack).observe(stack); else window.addEventListener('resize',setStack);
+
+  /* ---- header menu ---- */
+  var hb=document.getElementById('hamBtn'), hm=document.getElementById('hamMenu');
+  hb.addEventListener('click',function(e){ e.stopPropagation(); var open=hb.getAttribute('aria-expanded')!=='true'; hb.setAttribute('aria-expanded',open?'true':'false'); hm.hidden=!open; });
+  document.addEventListener('click',function(e){ if(!e.target.closest('#hamMenu')){ hb.setAttribute('aria-expanded','false'); hm.hidden=true; } });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ hb.setAttribute('aria-expanded','false'); hm.hidden=true; } });
+
+  /* ---- simulated audio state ---- */
+  var words=571;
+  var state={dur:Math.max(60,Math.round(words/155*60)), t:0, playing:false, last:0};
+  function fmt(s){ s=Math.max(0,Math.floor(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+
+  /* ---- waveform ---- */
+  var wave=document.getElementById('irWave'), bars=[], heights=[];
+  var seed=20261204; function rnd(){ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; }
+  for(var i=0;i<400;i++){
+    var env=0.55+0.45*Math.sin(i*0.21)*Math.sin(i*0.047+1.3);
+    var h=0.18+0.82*Math.min(1,Math.max(0, env*(0.45+0.75*rnd())));
+    heights.push(h);
+  }
+  function buildWave(){
+    var w=wave.clientWidth; if(!w) return;
+    var n=Math.floor((w+3)/5);
+    if(n===bars.length) return;
+    wave.textContent=''; bars=[];
+    var frag=document.createDocumentFragment();
+    for(var i=0;i<n;i++){
+      var b=document.createElement('span'); b.className='ir-bar';
+      b.style.left=(i*5)+'px'; b.style.height=Math.round(heights[i%heights.length]*40)+'px';
+      frag.appendChild(b); bars.push(b);
+    }
+    wave.appendChild(frag); render();
+  }
+  if (window.ResizeObserver) new ResizeObserver(buildWave).observe(wave); else window.addEventListener('resize',buildWave);
+
+  var playBtns=[].slice.call(document.querySelectorAll('[data-play]'));
+  var irTime=document.getElementById('irTime'), fpTime=document.getElementById('fpTime');
+  var fpFill=document.getElementById('fpFill'), fpKnob=document.getElementById('fpKnob'), fpTrack=document.getElementById('fpTrack');
+  var lastOn=-1, lastPlaying=null;
+  function render(){
+    var p=state.t/state.dur, n=bars.length, on=Math.round(p*n);
+    for(var i=0;i<n;i++){
+      bars[i].classList.toggle('on', i<on);
+      bars[i].classList.toggle('live', state.playing && i>=on-3 && i<on);
+    }
+    var txt=fmt(state.t)+' / '+fmt(state.dur);
+    irTime.textContent=txt; fpTime.textContent=txt;
+    fpFill.style.width=(p*100)+'%'; fpKnob.style.left=(p*100)+'%';
+    var pct=Math.round(p*100); wave.setAttribute('aria-valuenow',pct); fpTrack.setAttribute('aria-valuenow',pct);
+    if(lastPlaying!==state.playing){
+      lastPlaying=state.playing;
+      playBtns.forEach(function(b){ b.innerHTML=state.playing?PAUSE:PLAY; b.setAttribute('aria-label',state.playing?'Pause audio':'Play audio'); });
+    }
+  }
+  function tick(now){
+    if(!state.playing) return;
+    state.t+= (now-state.last)/1000; state.last=now;
+    if(state.t>=state.dur){ state.t=0; state.playing=false; }
+    render();
+    if(state.playing) requestAnimationFrame(tick);
+  }
+  function setPlaying(on){
+    state.playing=on;
+    if(on){ closed=false; state.last=performance.now(); requestAnimationFrame(tick); }
+    render(); updateFloat();
+  }
+  playBtns.forEach(function(b){ b.addEventListener('click',function(){ setPlaying(!state.playing); }); });
+  function seek(t){ state.t=Math.min(state.dur-0.01,Math.max(0,t)); state.last=performance.now(); render(); }
+  document.getElementById('fpBack').addEventListener('click',function(){ seek(state.t-15); });
+  document.getElementById('fpFwd').addEventListener('click',function(){ seek(state.t+15); });
+
+  function scrub(el){
+    var drag=false;
+    function at(e){ var r=el.getBoundingClientRect(); seek((e.clientX-r.left)/r.width*state.dur); }
+    el.addEventListener('pointerdown',function(e){ drag=true; try{el.setPointerCapture(e.pointerId);}catch(_){} at(e); });
+    el.addEventListener('pointermove',function(e){ if(drag) at(e); });
+    el.addEventListener('pointerup',function(){ drag=false; });
+    el.addEventListener('pointercancel',function(){ drag=false; });
+    el.addEventListener('keydown',function(e){
+      if(e.key==='ArrowRight'){ seek(state.t+5); e.preventDefault(); }
+      else if(e.key==='ArrowLeft'){ seek(state.t-5); e.preventDefault(); }
+      else if(e.key===' '||e.key==='Enter'){ setPlaying(!state.playing); e.preventDefault(); }
+    });
+  }
+  scrub(wave); scrub(fpTrack);
+
+  /* ---- floating player ---- */
+  var fp=document.getElementById('fp'), inline=document.getElementById('irInline'), badge=document.getElementById('demoBadge');
+  var closed=false;
+  document.getElementById('fpClose').addEventListener('click',function(){ closed=true; setPlaying(false); });
+  function placeFloat(){
+    var vw=document.documentElement.clientWidth;
+    var w=fp.offsetWidth, left=(vw-w)/2, right=left+w;
+    var br=badge.getBoundingClientRect();
+    var gapBottom=window.innerHeight-br.bottom;
+    var bottom = right > br.left-8 ? (window.innerHeight-br.top)+10 : gapBottom;
+    root.style.setProperty('--fp-bottom', Math.round(bottom)+'px');
+  }
+  function updateFloat(){
+    var r=inline.getBoundingClientRect();
+    var show=!closed && r.bottom < stack.offsetHeight;
+    fp.classList.toggle('show',show);
+    fp.setAttribute('aria-hidden',show?'false':'true');
+    fp.inert=!show;
+  }
+  var ticking=false;
+  window.addEventListener('scroll',function(){ if(!ticking){ ticking=true; requestAnimationFrame(function(){ ticking=false; updateFloat(); }); } },{passive:true});
+  window.addEventListener('resize',function(){ placeFloat(); updateFloat(); setMarquee(); });
+
+  /* ---- marquee headline ---- */
+  var mq=document.getElementById('fpMq'), mqt=document.getElementById('fpMqText');
+  function setMarquee(){
+    var over=mqt.scrollWidth-mq.clientWidth;
+    if(over>4){ mq.classList.add('scroll'); mq.style.setProperty('--mq-shift',(-over-8)+'px'); mq.style.setProperty('--mq-d',Math.max(5,over/18)+'s'); }
+    else mq.classList.remove('scroll');
+  }
+
+  placeFloat(); updateFloat(); render(); buildWave(); setMarquee();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ setStack(); buildWave(); setMarquee(); placeFloat(); });
+})();
+</script>
